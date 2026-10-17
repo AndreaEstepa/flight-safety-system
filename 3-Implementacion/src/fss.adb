@@ -37,6 +37,19 @@ package body fss is
     end Maneuver_Data;
 
 
+    protected Console_Protector is
+        pragma Priority (10); -- Prioridad alta para evitar inversión de prioridades
+        procedure Log_Start (Name : String);
+        procedure Log_Finish (Name : String);
+        procedure Print_Alert (Message : String);
+        procedure Update_Display (Pitch_N : Pitch_Samples_Type; 
+                                  Roll_N  : Roll_Samples_Type;
+                                  Alt_N   : Altitude_Samples_Type;
+                                  Speed_N : Speed_Samples_Type;
+                                  Pow_N   : Power_Samples_Type;
+                                  Joy_N   : Joystick_Samples_Type);
+    end Console_Protector;
+
 
     -----------------------------------------------------------------------
     ------------- declaration of tasks
@@ -77,7 +90,7 @@ package body fss is
       begin
         Siguiente_instance := Clock + Intervalo;
         loop
-          Start_Activity ("Control_Velocidad");
+          Console_Protector.Log_Start ("Control_Velocidad");
           --1i + 4a
           Read_Power (Current_Pw);
           --4b
@@ -94,7 +107,7 @@ package body fss is
                Light_2 (Off);
           end if;
           Set_Speed (Calculated_S);
-          Finish_Activity ("Control_Velocidad");
+          Console_Protector.Log_Finish ("Control_Velocidad");
           delay until (Siguiente_instance);
           Siguiente_instance := Siguiente_instance + Intervalo;
 
@@ -117,7 +130,7 @@ package body fss is
       begin
          Siguiente_instance := Clock + Intervalo;
          loop
-            Start_Activity ("Display_Monitor");
+            Console_Protector.Log_Start ("Display_Monitor");
 
             Current_A := Read_Altitude;
             Read_Power (Current_Pw);
@@ -133,7 +146,7 @@ package body fss is
             Display_Pilot_Power (Current_Pw);
             Display_Joystick (Current_J);
 
-            Finish_Activity ("Display_Monitor");
+            Console_Protector.Log_Finish ("Display_Monitor");
             delay until (Siguiente_instance);
             Siguiente_instance := Siguiente_instance + Intervalo;
 
@@ -164,7 +177,7 @@ package body fss is
       -- 2.k
       Siguiente_instance := Clock + Intervalo;
          loop
-            Start_Activity ("Pitch_Roll");
+            Console_Protector.Log_Start ("Pitch_Roll");
 
             -- Lee Joystick y altura
             Read_Joystick (Current_J);
@@ -227,13 +240,12 @@ package body fss is
 
             --3.e
             if(Aircraft_Roll > 35) then
-               Display_Message("Alabeo en zona critica");
+              Console_Protector.Print_Alert("Alabeo en zona critica");
             elsif (Aircraft_Roll < -35) then
-               Display_Message("Alabeo en zona critica");
+              Console_Protector.Print_Alert("Alabeo en zona critica");
             end if;
 
-
-            Finish_Activity ("Pitch_Roll");
+            Console_Protector.Log_Finish ("Pitch_Roll");
             delay until (Siguiente_instance);
             Siguiente_instance := Siguiente_instance + Intervalo;
          end loop;
@@ -250,7 +262,7 @@ package body fss is
     begin
       Siguiente_instance := Clock + Intervalo;
         loop
-          Start_Activity ("Altitude");
+          Console_Protector.Log_Start ("Altitude");
           Current_A := Read_Altitude;
 
           if((Current_A > 9500) or (Current_A < 2500)) then ---2.h y 2.e
@@ -259,14 +271,16 @@ package body fss is
             Light_1 (Off);
           end if;
 
-          Finish_Activity ("Altitud");
+          Console_Protector.Log_Finish ("Altitude");
           delay until (Siguiente_instance);
           Siguiente_instance := Siguiente_instance + Intervalo;
         end loop;
 
    end Altitude;
 
-   -- CUERPO OBJETOS PROTEGIDOS
+------------------------------------------------------------------------------------------------------------------------------------------
+--Cuerpos de los objetos protegidos
+------------------------------------------------------------------------------------------------------------------------------------------
 
    protected body Maneuver_Data is
     procedure Register_Maneuver (Actual_Pitch : in Pitch_Samples_Type; Actual_Roll : in Roll_Samples_Type) is
@@ -305,6 +319,38 @@ package body fss is
 
 
 
+  protected body Console_Protector is
+        procedure Log_Start (Name : String) is
+        begin
+            Start_Activity (Name);
+        end Log_Start;
+
+        procedure Log_Finish (Name : String) is
+        begin
+            Finish_Activity (Name);
+        end Log_Finish;
+
+        procedure Print_Alert (Message : String) is
+        begin
+            Display_Message (Message);
+        end Print_Alert;
+
+        procedure Update_Display (Pitch_N : Pitch_Samples_Type; 
+                                  Roll_N  : Roll_Samples_Type;
+                                  Alt_N   : Altitude_Samples_Type;
+                                  Speed_N : Speed_Samples_Type;
+                                  Pow_N   : Power_Samples_Type;
+                                  Joy_N   : Joystick_Samples_Type) is
+        begin
+            Display_Pitch (Pitch_N);
+            Display_Roll (Roll_N);
+            Display_Altitude (Alt_N);
+            Display_Speed (Speed_N);
+            Display_Pilot_Power (Pow_N);
+            Display_Joystick (Joy_N);
+        end Update_Display;
+    end Console_Protector;
+
 
 
     ----------------------------------------------------------------------
@@ -314,7 +360,7 @@ package body fss is
 
 --1b las tareas arrancan automáticamente al iniciar el programa
 begin
-   Start_Activity ("Programa Principal");
+  Console_Protector.Log_Start ("Programa Principal");
 
-   Finish_Activity ("Programa Principal");
+  Console_Protector.Log_Finish ("Programa Principal");
 end fss;
