@@ -127,32 +127,27 @@ package body fss is
       --ajustes del delay
       Siguiente_instance : Time;
       Intervalo : Time_Span := Milliseconds(1000);
-      begin
-         Siguiente_instance := Clock + Intervalo;
-         loop
-            Console_Protector.Log_Start ("Display_Monitor");
+   begin
+      Siguiente_instance := Clock + Intervalo;
+      loop
+         Console_Protector.Log_Start ("Display_Monitor");
 
-            Current_A := Read_Altitude;
-            Read_Power (Current_Pw);
-            Current_S := Read_Speed;
-            Read_Joystick (Current_J);
-            Pitch_N := Read_Pitch;
-            Roll_N := Read_Roll;
+         Current_A := Read_Altitude;
+         Read_Power (Current_Pw);
+         Current_S := Read_Speed;
+         Read_Joystick (Current_J);
+         Pitch_N := Read_Pitch;
+         Roll_N := Read_Roll;
 
-            Display_Pitch (Pitch_N);
-            Display_Roll (Roll_N);
-            Display_Altitude (Current_A);
-            Display_Speed (Current_S);
-            Display_Pilot_Power (Current_Pw);
-            Display_Joystick (Current_J);
+         -- Sustituimos las 6 llamadas individuales por la llamada protegida
+         Console_Protector.Update_Display (Pitch_N, Roll_N, Current_A, Current_S, Current_Pw, Current_J);
 
-            Console_Protector.Log_Finish ("Display_Monitor");
-            delay until (Siguiente_instance);
-            Siguiente_instance := Siguiente_instance + Intervalo;
-
-         end loop;
-
-      end Display_Task;
+         Console_Protector.Log_Finish ("Display_Monitor");
+         
+         delay until (Siguiente_instance);
+         Siguiente_instance := Siguiente_instance + Intervalo;
+      end loop;
+   end Display_Task;
 
 
 
