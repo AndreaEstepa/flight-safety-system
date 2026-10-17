@@ -42,18 +42,6 @@ package body fss is
     ------------- declaration of tasks
     -----------------------------------------------------------------------
 
-    task Prueba_Velocidad_Distancia is
-      pragma Priority (5);
-    end Prueba_Velocidad_Distancia;
-
-    task Prueba_Altitud_Joystick is
-      pragma Priority (5);
-    end Prueba_Altitud_Joystick;
-
-    task Prueba_Sensores_Piloto is
-      pragma Priority (5);
-    end Prueba_Sensores_Piloto;
-
 
    task Control_Velocidad_Task is
       pragma Priority (5);
@@ -75,192 +63,28 @@ package body fss is
     -----------------------------------------------------------------------
     ------------- body of tasks
     -----------------------------------------------------------------------
-    task body Prueba_Velocidad_Distancia is
-      Current_Pw: Power_Samples_Type := 0;
-      Current_S: Speed_Samples_Type := 500;
-      Calculated_S: Speed_Samples_type := 0;
-
-      Current_D: Distance_Samples_Type := 0;
-      Current_L: Light_Samples_Type := 0;
-      Aircraft_Roll: Roll_Samples_Type;
-
-      ----ajustes del delay
-      Siguiente_instance : Time;
-      Intervalo : Time_Span := Milliseconds(300);
-
-      begin
-        Siguiente_instance := Clock + Intervalo;
-        loop
-          Start_Activity ("Prueba_Velocidad");
-
-          -- Prueba potencia del piloto
-          Read_Power (Current_Pw);  -- lee la potencia de motor indicada por el piloto
-          Display_Pilot_Power (Current_Pw);
-
-          -- transfiere la potencia/velocidad a la aeronave
-          Calculated_S := Speed_Samples_type (float (Current_Pw) * 1.2); -- aplicar fórmula
-
-          if (Calculated_S < 1000) then
-            Set_Speed (Calculated_S);
-            Light_1 (Off);
-          elsif (Calculated_S > 1000) then
-            Light_1 (On);
-            Calculated_S := Speed_Samples_type (1000);
-            Set_Speed (Calculated_S);
-          end if;
-
-          -- Comprueba la velocidad real de la aeronave
-          Current_S := Read_Speed;        -- lee la velocidad actual de la aeronave
-          Display_Speed (Current_S);
-
-          -- Prueba distancia con obstaculos
-          Read_Distance (Current_D);
-          if(Current_D < 2000) then
-            Alarm (4);
-          elsif (Current_D < 4000) then
-            Alarm (2);
-          end if;
-
-          if(Current_D < 1000) then
-            Set_Aircraft_Roll (40);
-            Aircraft_Roll := Read_Roll;
-            Display_Roll (Aircraft_Roll);
-          end if;
-
-
-          Display_Distance (Current_D);
-
-
-        Finish_Activity ("Prueba_Velocidad");
-        delay until (Siguiente_instance);
-        Siguiente_instance := Siguiente_instance + Intervalo;
-
-        end loop;
-
-    end Prueba_Velocidad_Distancia;
-
-
-    task body Prueba_Altitud_Joystick is
-      Current_J: Joystick_Samples_Type := (0,0);
-      Target_Pitch: Pitch_Samples_Type := 0;
-      Target_Roll: Roll_Samples_Type := 0;
-      Aircraft_Pitch: Pitch_Samples_Type;
-      Aircraft_Roll: Roll_Samples_Type;
-
-      Current_A: Altitude_Samples_Type := 8000;
-
-      ----ajustes del delay
-      Siguiente_instance : Time;
-      Intervalo : Time_Span := Milliseconds(300);
-
-      begin
-        Siguiente_instance := Clock + Intervalo;
-        loop
-          Start_Activity ("Prueba_Altitud");
-
-          -- Lee Joystick del piloto
-          Read_Joystick (Current_J);
-
-          -- establece Pitch y Roll en la aeronave
-          Target_Pitch := Pitch_Samples_Type (Current_J(x));
-          Target_Roll := Roll_Samples_Type (Current_J(y));
-
-          if(Target_Pitch > 30) then
-            Set_Aircraft_Pitch (Pitch_Samples_Type (30));  -- transfiere el movimiento pitch a la aeronave
-          elsif (Target_Pitch < -30) then
-            Set_Aircraft_Pitch (Pitch_Samples_Type (-30));
-          else
-            Set_Aircraft_Pitch(Target_Pitch);
-          end if;
-
-
-          if(Target_Roll > 45) then
-            Set_Aircraft_Roll (Roll_Samples_Type (45));    -- transfiere el movimiento roll  a la aeronave
-          elsif (Target_Roll < -45) then
-            Set_Aircraft_Roll (Roll_Samples_Type (-45));
-          else
-            Set_Aircraft_Roll(Target_Roll);
-          end if;
-
-
-          Aircraft_Pitch := Read_Pitch;       -- lee la posición pitch de la aeronave
-          Aircraft_Roll := Read_Roll;         -- lee la posición roll  de la aeronave
-
-          Display_Joystick (Current_J);       -- muestra por display el joystick
-          Display_Pitch (Aircraft_Pitch);     -- muestra por display la posición de la aeronave
-          Display_Roll (Aircraft_Roll);
-
-          -- Comprueba altitud
-          Current_A := Read_Altitude;         -- lee y muestra por display la altitud de la aeronave
-          Display_Altitude (Current_A);
-
-          if(Current_A > 10000) then
-            Light_2 (On);
-          elsif (Current_A > 9000) then
-            Alarm (3);
-            Display_Message ("To high");
-          end if;
-
-
-          Finish_Activity ("Prueba_Altitud");
-          delay until (Siguiente_instance);
-          Siguiente_instance := Siguiente_instance + Intervalo;
-        end loop;
-
-    end Prueba_Altitud_Joystick;
-
-
-    task body Prueba_Sensores_Piloto is
-      Current_Pp: PilotPresence_Samples_Type := 1;
-      Current_Pb: PilotButton_Samples_Type := 0;
-
-      ----ajustes del delay
-      Siguiente_instance : Time;
-      Intervalo : Time_Span := Milliseconds(300);
-
-    begin
-      Siguiente_instance := Clock + Intervalo;
-      loop
-        Start_Activity ("Prueba_Piloto");
-        -- Prueba presencia piloto
-        Current_Pp := Read_PilotPresence;
-        if (Current_Pp = 0) then Alarm (1); end if;
-        Display_Pilot_Presence (Current_Pp);
-
-        -- Prueba botón para selección de modo
-        Current_Pb := Read_PilotButton;
-        Display_Pilot_Button (Current_Pb);
-
-        Finish_Activity ("Prueba_Piloto");
-        delay until (Siguiente_instance);
-        Siguiente_instance := Siguiente_instance + Intervalo;
-      end loop;
-
-
-
-    end Prueba_Sensores_Piloto;
 
 
    task body Control_Velocidad_Task is
-      Current_S: Speed_Samples_Type := 0; 
+      Current_S: Speed_Samples_Type := 0;
       Base_Speed: Speed_Samples_type := 0;
       Calculated_S: Speed_Samples_type := 0;
       Current_Pw: Power_Samples_Type := 0;
-            
+
       Siguiente_instance : Time;
       Intervalo : Time_Span := Milliseconds(300);
-              
+
       begin
         Siguiente_instance := Clock + Intervalo;
-        loop     
-          Start_Activity ("Control_Velocidad"); 
+        loop
+          Start_Activity ("Control_Velocidad");
           --1i + 4a
           Read_Power (Current_Pw);
           --4b
           Base_Speed := Speed_Samples_type (float (Current_Pw) * 1.2);
-          Maneuver_Data.Maneuver_To_Speed(Base_Speed, Calculated_S); -- Llamada a la función del objeto protegido 
+          Maneuver_Data.Maneuver_To_Speed(Base_Speed, Calculated_S); -- Llamada a la función del objeto protegido
           --4c y 4d
-          if (Calculated_S >= 1000) then 
+          if (Calculated_S >= 1000) then
                Calculated_S := 1000;
                Light_2 (On);
           elsif Calculated_S <= 300 then
@@ -270,7 +94,7 @@ package body fss is
                Light_2 (Off);
           end if;
           Set_Speed (Calculated_S);
-          Finish_Activity ("Control_Velocidad");  
+          Finish_Activity ("Control_Velocidad");
           delay until (Siguiente_instance);
           Siguiente_instance := Siguiente_instance + Intervalo;
 
@@ -292,8 +116,8 @@ package body fss is
       Intervalo : Time_Span := Milliseconds(1000);
       begin
          Siguiente_instance := Clock + Intervalo;
-         loop     
-            Start_Activity ("Display_Monitor"); 
+         loop
+            Start_Activity ("Display_Monitor");
 
             Current_A := Read_Altitude;
             Read_Power (Current_Pw);
@@ -309,16 +133,16 @@ package body fss is
             Display_Pilot_Power (Current_Pw);
             Display_Joystick (Current_J);
 
-            Finish_Activity ("Display_Monitor");  
+            Finish_Activity ("Display_Monitor");
             delay until (Siguiente_instance);
             Siguiente_instance := Siguiente_instance + Intervalo;
-   
+
          end loop;
 
       end Display_Task;
 
 
-  
+
 ------------------------------------------------------------------------------------------------------------------------------------------
 --NOVEDADES
 ------------------------------------------------------------------------------------------------------------------------------------------
@@ -367,7 +191,7 @@ package body fss is
             elsif (Target_Pitch < -30) then
               Target_Pitch := Pitch_Samples_Type (-30);
             end if;
-            
+
             -- 1.h
             if(Target_Roll > 45) then
               Target_Roll := Roll_Samples_Type (45);
@@ -377,12 +201,17 @@ package body fss is
 
             --2.f 2.g
             if (Current_A <= 2000) then
-              Target_Pitch := Pitch_Samples_Type (0);
+              if (Target_Pitch < 0) then
+                Target_Pitch := Pitch_Samples_Type (0);
+              end if;
               Target_Roll := Roll_Samples_Type (0);
             end if;
+
             --2.i 2.j
-            if(Current_A >= 10000) then
-              Target_Pitch := Pitch_Samples_Type (0);
+            if (Current_A >= 10000) then
+              if (Target_Pitch > 0) then
+                Target_Pitch := Pitch_Samples_Type (0);
+              end if;
               Target_Roll := Roll_Samples_Type (0);
             end if;
 
@@ -395,11 +224,6 @@ package body fss is
 
             Aircraft_Pitch := Read_Pitch;       -- lee la posición pitch de la aeronave
             Aircraft_Roll := Read_Roll;         -- lee la posición roll  de la aeronave
-
-            Display_Joystick (Current_J);       -- muestra por display el joystick
-            Display_Pitch (Aircraft_Pitch);     -- muestra por display la posición de la aeronave
-            Display_Roll (Aircraft_Roll);
-            Display_Altitude (Current_A);
 
             --3.e
             if(Aircraft_Roll > 35) then
@@ -431,10 +255,10 @@ package body fss is
 
           if((Current_A > 9500) or (Current_A < 2500)) then ---2.h y 2.e
             Light_1 (On);
-          else 
+          else
             Light_1 (Off);
           end if;
-          
+
           Finish_Activity ("Altitud");
           delay until (Siguiente_instance);
           Siguiente_instance := Siguiente_instance + Intervalo;
@@ -444,7 +268,7 @@ package body fss is
 
    -- CUERPO OBJETOS PROTEGIDOS
 
-   protected body Maneuver_Data is 
+   protected body Maneuver_Data is
     procedure Register_Maneuver (Actual_Pitch : in Pitch_Samples_Type; Actual_Roll : in Roll_Samples_Type) is
     begin
 
@@ -452,14 +276,14 @@ package body fss is
       if ((abs(Last_Pitch) < abs(Actual_Pitch)) and then (abs(Last_Roll) < abs(Actual_Roll))) then
         Increased_Speed := 200;
 
-      -- 4e 
+      -- 4e
       elsif (abs(Last_Pitch) < abs(Actual_Pitch)) then
         Increased_Speed := 150;
 
       -- 4f
       elsif (abs(Last_Roll) < abs(Actual_Roll)) then
         Increased_Speed := 100;
-    
+
       else
         Increased_Speed := 0;
       end if;
@@ -479,7 +303,7 @@ package body fss is
     end Maneuver_To_Speed;
   end Maneuver_Data;
 
-  
+
 
 
 
@@ -487,12 +311,10 @@ package body fss is
     ------------- procedimientos para probar los dispositivos
     ------------- SE DEBERÁN QUITAR PARA EL PROYECTO
     ----------------------------------------------------------------------
-    
+
 --1b las tareas arrancan automáticamente al iniciar el programa
 begin
    Start_Activity ("Programa Principal");
-   --Prueba_Velocidad_Distancia;
-   --Prueba_Altitud_Joystick;
-   --Prueba_Sensores_Piloto;
+
    Finish_Activity ("Programa Principal");
 end fss;
