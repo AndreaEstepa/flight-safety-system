@@ -1,3 +1,29 @@
+-----------Nombres
+--Daniel McNeilis Franqueza
+--Andrea Estepa Robles
+--Alberto Navarro Muñoz
+--Víctor Romera Oliva
+
+--------------------------------------------------------------------------------
+-- RESUMEN DE ACTUALIZACIONES Y CORRECCIONES:
+-- 
+-- 1. Objeto Protegido (Console_Protector): Se ha implementado para garantizar 
+--    exclusión mutua en la terminal. Evita condiciones de carrera y la 
+--    corrupción del texto al imprimir desde múltiples tareas concurrentes.
+-- 2. Centralización de I/O: Todas las llamadas a Start_Activity, Finish_Activity, 
+--    Display_Message y la actualización de los 6 sensores se han enrutado 
+--    a través del Console_Protector.
+-- 3. Corrección Lógica Altitud: Modificados los topes de 10.000m y 2.000m en 
+--    la tarea Pitch_Roll. Ahora se evalúa la intención del piloto (Target_Pitch) 
+--    para permitir recuperar la altitud sin que la aeronave quede atascada.
+-- 4. Nomenclatura: Se han traducido los identificadores de los objetos 
+--    protegidos y sus métodos al inglés según las preferencias del profesor.
+-- 5. Eliminacion de las tareas de prueba
+-- 6. COLLISION
+
+--------------------------------------------------------------------------------
+
+
 with Kernel.Serial_Output; use Kernel.Serial_Output;
 with Ada.Real_Time; use Ada.Real_Time;
 with System; use System;
@@ -9,6 +35,7 @@ with devicesFSS_V1; use devicesFSS_V1;
 -- Packages needed to generate button interrupts
 -- with Ada.Interrupts.Names;
 -- with Button_Interrupt; use Button_Interrupt;
+
 
 package body fss is
 
@@ -88,7 +115,7 @@ package body fss is
       Intervalo : Time_Span := Milliseconds(300);
 
       begin
-        Siguiente_instance := Clock + Intervalo;
+        Siguiente_instance := Big_Bang + Intervalo;
         loop
           Console_Protector.Log_Start ("Control_Velocidad");
           --1i + 4a
@@ -128,7 +155,7 @@ package body fss is
       Siguiente_instance : Time;
       Intervalo : Time_Span := Milliseconds(1000);
    begin
-      Siguiente_instance := Clock + Intervalo;
+      Siguiente_instance := Big_Bang + Intervalo;
       loop
          Console_Protector.Log_Start ("Display_Monitor");
 
@@ -170,7 +197,7 @@ package body fss is
       Intervalo : Time_Span := Milliseconds(200);
     begin
       -- 2.k
-      Siguiente_instance := Clock + Intervalo;
+      Siguiente_instance := Big_Bang + Intervalo;
          loop
             Console_Protector.Log_Start ("Pitch_Roll");
 
@@ -255,7 +282,7 @@ package body fss is
       Siguiente_instance : Time;
       Intervalo : Time_Span := Milliseconds(200);
     begin
-      Siguiente_instance := Clock + Intervalo;
+      Siguiente_instance := Big_Bang + Intervalo;
         loop
           Console_Protector.Log_Start ("Altitude");
           Current_A := Read_Altitude;
