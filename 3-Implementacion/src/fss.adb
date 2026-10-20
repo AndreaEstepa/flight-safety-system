@@ -300,6 +300,33 @@ package body fss is
 
    end Altitude;
 
+
+
+task body Collison is
+  Current_D: Distance_Samples_Type;
+  Is_Obstacle : Boolean := False;
+  Siguiente_instance : Time;
+  Intervalo : Time_Span := Milliseconds(250); 
+
+  begin 
+    Siguiente_instance := Big_Bang + Intervalo;
+    loop
+      Read_Distance(Current_D);
+    
+      if(Current_D < 5000) then
+        Is_Obstacle := True;
+      else
+        Is_Obstacle := False; 
+      end if;
+
+      delay until (Siguiente_instance);
+      Siguiente_instance := Siguiente_instance + Intervalo;
+   end loop;
+
+
+
+end Collision;
+
 ------------------------------------------------------------------------------------------------------------------------------------------
 --Cuerpos de los objetos protegidos
 ------------------------------------------------------------------------------------------------------------------------------------------
