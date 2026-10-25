@@ -1,16 +1,29 @@
+# Copyright (C) 2026 kareiku
+# This Makefile requires GNU make; other implementations may produce errors.
+
 V ?= 0
 Q := $(if $(V),@,)
 
 ROOT := $(abspath .)
 
-MAIN := main
+APP_NAME := main
 
-BUILD_DIR   := $(ROOT)/build
-GNAT_ADC    := $(ROOT)/gnat.adc
-INCLUDE_DIR := $(ROOT)/include
-LIBRARY_DIR := $(ROOT)/lib
-SRC_DIR     := $(ROOT)/src
-TEST_DIR    := $(ROOT)/test
+BUILD_DIR            := $(ROOT)/build
+GNAT_ADC             := $(ROOT)/gnat.adc
+SOURCE_DIRS_RELPATHS := lib include src test
+TEST_DIR             := $(ROOT)/test
+
+SOURCE_DIRS_ABSPATHS := $(addprefix $(ROOT)/,$(SOURCE_DIRS_RELPATHS))
+
+SOURCE_DIRS := $(shell find $(SOURCE_DIRS_ABSPATHS) -type d \
+                ! -path '$(BUILD_DIR)' \
+                ! -path '$(BUILD_DIR)/*' \
+                ! -path '$(ROOT)/.git' \
+                ! -path '$(ROOT)/.git/*' \
+                -exec realpath {} + \
+                2>/dev/null)
+
+TEST_MAINS := $(basename $(shell find $(TEST_DIR) -type f -name '*.adb' 2>/dev/null))
 
 GNATMAKE := sparc-ork-gnatmake
 NM       := sparc-ork-nm
@@ -20,37 +33,38 @@ BF :=
 GF := -g -gnatwa
 LF := -k -specs ork_specs -mcpu=cypress
 
-LF_LINK_FILE := -Xlinker -Map -Xlinker $(BUILD_DIR)/$(MAIN).map
+DIST_DIR := $(BUILD_DIR)/dist
+OBJ_DIR  := $(BUILD_DIR)/obj
+TEST_DIR := $(BUILD_DIR)/test
 
-SOURCES = $(shell find $(LIBRARY_DIR) $(INCLUDE_DIR) $(SRC_DIR) -type f -iname '*.ad?')
+GNAT_SOURCE_FLAGS := $(addprefix -aI,$(SOURCE_DIRS)) -aO$(OBJ_DIR) -I-
 
-TEST_SOURCES = $(wildcard $(TEST_DIR)/*.adb)
-TEST_TARGETS = $(patsubst $(TEST_DIR)/%.adb,$(BUILD_DIR)/%,$(TEST_SOURCES))
+APP_OUTPUT   := $(DIST_DIR)/$(notdir $(basename $(APP_NAME)))
+TEST_OUTPUTS := $(addprefix $(TEST_DIR)/,$(notdir $(basename $(TEST_MAINS))))
 
-.PHONY: all clean force
+.PHONY: all test clean FORCE
 
-all: $(BUILD_DIR)/$(MAIN) $(TEST_TARGETS)
+.NOTPARALLEL:
+all: $(APP_OUTPUT) $(TEST_OUTPUTS)
 
-$(BUILD_DIR)/$(MAIN): $(SOURCES) $(GNAT_ADC) | $(BUILD_DIR)/gnat.adc
-	$(Q)mkdir $(LIBRARY_DIR) $(INCLUDE_DIR) $(SRC_DIR)
-	$(Q)cd $(BUILD_DIR) && $(GNATMAKE) -q $(SRC_DIR)/$(MAIN).adb \
-		-I$(SRC_DIR) -I$(INCLUDE_DIR) -o $(MAIN) \
-		-cargs $(GF) -bargs $(BF) -largs $(LF) $(LF_LINK_FILE)
-	$(Q)$(NM) $@ > $@.nm
-	$(Q)$(SIZE) $@
+test: $(TEST_OUTPUTS)
 
-$(BUILD_DIR)/%: $(TEST_DIR)/%.adb $(SOURCES) $(GNAT_ADC) | $(BUILD_DIR)/gnat.adc
-	$(Q)cd $(BUILD_DIR) && $(GNATMAKE) -q $< \
-		-I$(SRC_DIR) -I$(INCLUDE_DIR) -I$(TEST_DIR) -o $(notdir $@) \
-		-cargs $(GF) -bargs $(BF) -largs $(LF)
+$(OBJ_DIR) $(TEST_DIR) $(DIST_DIR):
+	$(Q)mkdir -p "$@"
 
-$(BUILD_DIR):
-	$(Q)mkdir -p $(BUILD_DIR)
+$(DIST_DIR)/%: FORCE | $(OBJ_DIR) $(DIST_DIR)
+	$(Q)cd "$(OBJ_DIR)" && $(GNATMAKE) $(GNAT_SOURCE_FLAGS) -o "$@" "$*" \
+		-cargs $(GF) -bargs $(BF) -largs $(LF) \
+		-Xlinker -Map -Xlinker "$(OBJ_DIR)/$*.map"
+	$(Q)$(NM) "$@" > "$(OBJ_DIR)/$*.nm"
+	$(Q)$(SIZE) "$@"
 
-$(BUILD_DIR)/gnat.adc: $(GNAT_ADC) | $(BUILD_DIR)
-	$(Q)cp $< $@
+$(TEST_DIR)/%: FORCE | $(OBJ_DIR) $(TEST_DIR)
+	$(Q)cd "$(OBJ_DIR)" && $(GNATMAKE) $(GNAT_SOURCE_FLAGS) -o "$@" "$*" \
+		-cargs $(GF) -bargs $(BF) -largs $(LF) \
+		-Xlinker -Map -Xlinker "$(OBJ_DIR)/$*.map"
+	$(Q)$(NM) "$@" > "$(OBJ_DIR)/$*.nm"
+	$(Q)$(SIZE) "$@"
 
-clean: force
-	$(Q)rm -rf $(BUILD_DIR)
-
-force:
+clean: FORCE
+	$(Q)rm -rf "$(BUILD_DIR)"
