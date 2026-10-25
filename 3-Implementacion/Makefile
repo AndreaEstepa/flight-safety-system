@@ -1,8 +1,11 @@
 # Copyright (C) 2026 kareiku
 # This Makefile requires GNU make; other implementations may produce errors.
 
-V ?= 0
-Q := $(if $(V),@,)
+# Set a value or use the -e option to enable the different verbosity levels.
+VERBOSE :=
+DEBUG :=
+
+Q := $(if $(DEBUG),,@)
 
 ROOT := $(abspath .)
 
@@ -30,13 +33,14 @@ NM       := sparc-ork-nm
 SIZE     := sparc-ork-size
 
 BF :=
-GF := -g -gnatwa
+GF := -g $(if $(VERBOSE),-gnatwa,)
 LF := -k -specs ork_specs -mcpu=cypress
 
 DIST_DIR := $(BUILD_DIR)/dist
 OBJ_DIR  := $(BUILD_DIR)/obj
 TEST_DIR := $(BUILD_DIR)/test
 
+GNAT_QUIET_FLAG := $(if $(VERBOSE),,-q)
 GNAT_SOURCE_FLAGS := $(addprefix -aI,$(SOURCE_DIRS)) -aO$(OBJ_DIR) -I-
 
 APP_OUTPUT   := $(DIST_DIR)/$(notdir $(basename $(APP_NAME)))
@@ -53,14 +57,14 @@ $(OBJ_DIR) $(TEST_DIR) $(DIST_DIR):
 	$(Q)mkdir -p "$@"
 
 $(DIST_DIR)/%: FORCE | $(OBJ_DIR) $(DIST_DIR)
-	$(Q)cd "$(OBJ_DIR)" && $(GNATMAKE) $(GNAT_SOURCE_FLAGS) -o "$@" "$*" \
+	$(Q)cd "$(OBJ_DIR)" && $(GNATMAKE) $(GNAT_QUIET_FLAG) $(GNAT_SOURCE_FLAGS) -o "$@" "$*" \
 		-cargs $(GF) -bargs $(BF) -largs $(LF) \
 		-Xlinker -Map -Xlinker "$(OBJ_DIR)/$*.map"
 	$(Q)$(NM) "$@" > "$(OBJ_DIR)/$*.nm"
 	$(Q)$(SIZE) "$@"
 
 $(TEST_DIR)/%: FORCE | $(OBJ_DIR) $(TEST_DIR)
-	$(Q)cd "$(OBJ_DIR)" && $(GNATMAKE) $(GNAT_SOURCE_FLAGS) -o "$@" "$*" \
+	$(Q)cd "$(OBJ_DIR)" && $(GNATMAKE) $(GNAT_QUIET_FLAG) $(GNAT_SOURCE_FLAGS) -o "$@" "$*" \
 		-cargs $(GF) -bargs $(BF) -largs $(LF) \
 		-Xlinker -Map -Xlinker "$(OBJ_DIR)/$*.map"
 	$(Q)$(NM) "$@" > "$(OBJ_DIR)/$*.nm"
