@@ -21,7 +21,7 @@ LF := -k -specs ork_specs -mcpu=cypress
 
 LF_LINK_FILE := -Xlinker -Map -Xlinker $(BUILD_DIR)/$(MAIN).map
 
-SOURCES = $(wildcard $(SRC_DIR)/*.adb) $(wildcard $(INCLUDE_DIR)/*.ads)
+SOURCES = $(shell find $(SRC_DIR) $(INCLUDE_DIR) -type f -iname '*.ad?')
 
 TEST_SOURCES = $(wildcard $(TEST_DIR)/*.adb)
 TEST_TARGETS = $(patsubst $(TEST_DIR)/%.adb,$(BUILD_DIR)/%,$(TEST_SOURCES))
