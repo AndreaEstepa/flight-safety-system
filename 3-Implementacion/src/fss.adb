@@ -48,21 +48,16 @@ package body fss is
         null;
       end loop;
     end Background;
+
+    function Time_To_Collission (Current_S : Speed_Samples_Type; Current_D : Distance_Samples_Type) return Time.Time_Span is
+      begin
+         return Ada.Real_Time.To_Time_Span  (Current_D/ Current_S);  
+    end Time_To_Collission;
     ----------------------------------------------------------------------
 
     -----------------------------------------------------------------------
     ------------- declaration of protected objects
     -----------------------------------------------------------------------
-
-    protected Maneuver_Data is
-        procedure Register_Maneuver (Actual_Pitch : in Pitch_Samples_Type; Actual_Roll : in Roll_Samples_Type);
-        procedure Maneuver_To_Speed (Initial_Speed : in Speed_Samples_Type; Final_Speed : out Speed_Samples_Type);
-    private
-        Last_Roll : Roll_Samples_Type := 0;
-        Last_Pitch : Pitch_Samples_Type := 0;
-        Increased_Speed : Speed_Samples_Type := 0;
-    end Maneuver_Data;
-
 
     protected Console_Protector is
         pragma Priority (10); -- Prioridad alta para evitar inversión de prioridades
@@ -77,6 +72,26 @@ package body fss is
                                   Joy_N   : Joystick_Samples_Type);
     end Console_Protector;
 
+    protected Flight_Command is
+      procedure Register_Maneuver (Actual_Pitch : in Pitch_Samples_Type; Actual_Roll : in Roll_Samples_Type);
+      procedure Maneuver_To_Speed (Initial_Speed : in Speed_Samples_Type; Final_Speed : out Speed_Samples_Type);
+      
+    private 
+        Last_Roll : Roll_Samples_Type := 0;
+        Last_Pitch : Pitch_Samples_Type := 0;
+        Increased_Speed : Speed_Samples_Type := 0;
+      
+    end Flight_Command;
+
+    protected Emergency_Drift is
+      procedure Set_Drift;
+      procedure Get_Drift (Evasion_Mode : out Boolean; Final_Roll : out Roll_Samples_Type);
+    private
+      Saved_Roll : Roll_Samples_Type := 0;
+      Is_Emergency_Active : Boolean := False;
+      End_Maneuver_Time : Time := Time_First;
+
+    end Emergency_Drift;
 
     -----------------------------------------------------------------------
     ------------- declaration of tasks
@@ -99,10 +114,14 @@ package body fss is
       pragma Priority(5);
     end Altitude;
 
+    task Collision is
+      pragma Priority(8); --ponemos mas prioridad a colision
+    end Collision;
 
-    -----------------------------------------------------------------------
+
+    ----------------------------------------------------------------------- -----------------------------------------------------------------------
     ------------- body of tasks
-    -----------------------------------------------------------------------
+    ----------------------------------------------------------------------- -----------------------------------------------------------------------
 
 
    task body Control_Velocidad_Task is
@@ -122,7 +141,7 @@ package body fss is
           Read_Power (Current_Pw);
           --4b
           Base_Speed := Speed_Samples_type (float (Current_Pw) * 1.2);
-          Maneuver_Data.Maneuver_To_Speed(Base_Speed, Calculated_S); -- Llamada a la función del objeto protegido
+          Flight_Command.Maneuver_To_Speed(Base_Speed, Calculated_S); -- Llamada a la función del objeto protegido
           --4c y 4d
           if (Calculated_S >= 1000) then
                Calculated_S := 1000;
@@ -177,24 +196,22 @@ package body fss is
    end Display_Task;
 
 
-
-------------------------------------------------------------------------------------------------------------------------------------------
---NOVEDADES
-------------------------------------------------------------------------------------------------------------------------------------------
-
-
     task body Pitch_Roll is
       Current_J: Joystick_Samples_Type := (0,0);
       Target_Pitch: Pitch_Samples_Type := 0;
       Target_Roll: Roll_Samples_Type := 0;
       Aircraft_Pitch: Pitch_Samples_Type;
       Aircraft_Roll: Roll_Samples_Type;
+      Emergency_Roll : Roll_Samples_Type;
+
+      Emergency_Mode : Boolean := False;     
 
       Current_A: Altitude_Samples_Type := 8000;
 
       ----ajustes del delay
       Siguiente_instance : Time;
       Intervalo : Time_Span := Milliseconds(200);
+      Emergency_Interval : Time_Span := Milliseconds(3000);
     begin
       -- 2.k
       Siguiente_instance := Big_Bang + Intervalo;
@@ -250,7 +267,18 @@ package body fss is
               Target_Roll := Roll_Samples_Type (0);
             end if;
 
-            Maneuver_Data.Register_Maneuver(Target_Pitch, Target_Roll);
+            
+            Emergency_Drift.Get_Drift (Emergency_Mode, Emergency_Roll);
+            if Emergency_Mode then
+              Target_Roll := Emergency_Roll;
+            end if;
+            Flight_Command.Register_Maneuver(Target_Pitch, Target_Roll);
+
+            if(Emergency_Mode = True) then
+               Target_Roll := Emergency_Roll;
+             end if;
+
+
             -------HAcer solo una vez el seteo
             Set_Aircraft_Pitch (Target_Pitch);
             Set_Aircraft_Roll (Target_Roll);
@@ -300,28 +328,101 @@ package body fss is
 
    end Altitude;
 
+
+
+task body Collision is
+  Current_D: Distance_Samples_Type;
+  Current_S : Speed_Samples_Type := 0;
+  Current_L : Light_Samples_Type;
+  T_Col : Time_Span;
+  Activation : Time;
+
+  Siguiente_instance : Time;
+  Intervalo : Time_Span := Milliseconds(250); 
+
+  ---5ig 
+  procedure Order_Drift is
+    begin
+      Emergency_Drift.Set_Drift;
+      if Clock - Activation > Milliseconds (80) then
+        Console_Protector.Print_Alert ("Desvio fuera de plazo (80 ms)");
+      end if;
+  end Order_Drift;
+
+  begin 
+    Siguiente_instance := Big_Bang + Intervalo;
+    loop
+      Console_Protector.Log_Start ("Collision");
+
+      Read_Distance(Current_D);
+      Read_Light_Intensity(Current_L);
+      Current_S := Read_Speed;
+     
+
+      ---5b
+      if(Current_D <= 5000) then
+        ---Creo que deberíamos de hacer una vez la llamada a la función Time_To_Collission
+        T_Col := Time_To_Collission(Current_S, Current_D);
+
+        if ((Current_L < 500) or  Read_PilotPresence /= 1) then
+          --- 5e
+          if(T_Col < Ada.Real_Time_Seconds(15)) then  --creo que la comparación es con Ada.Real_Time_Seconds(15)
+            if(T_Col < Ada.Real_Time_Seconds(10)) then
+              Alarm(4);
+              Order_Drift; ----------------------------------------------------------------maniobra de 3 segundos
+            else
+              Alarm(4); ------haciendo este else solo activo la alarma una vez
+            end if;
+          end if;
+          
+        else 
+          ---5C
+          if(T_Col < Ada.Real_Time_Seconds(10)) then
+            Alarm(4);
+          end if;
+          if(T_Col < Ada.Real_Time_Seconds(5)) then
+            Order_Drift; ----------------------------------------------------------------maniobra de 3 segundos
+          end if;
+        end if;
+      end if;
+
+      Console_Protector.Log_Finish ("Collision");
+      delay until (Siguiente_instance);
+      Siguiente_instance := Siguiente_instance + Intervalo;
+   end loop;
+
+
+
+end Collision;
+
+
 ------------------------------------------------------------------------------------------------------------------------------------------
 --Cuerpos de los objetos protegidos
 ------------------------------------------------------------------------------------------------------------------------------------------
 
-   protected body Maneuver_Data is
+   protected body Flight_Command is
     procedure Register_Maneuver (Actual_Pitch : in Pitch_Samples_Type; Actual_Roll : in Roll_Samples_Type) is
+      Addition_Speed: Speed_Samples_Type := 0;
     begin
 
        -- 4g He puesto and then para que no haga falta que mire ambas condiciones: si la primera es falsa deja de evaluar.
       if ((abs(Last_Pitch) < abs(Actual_Pitch)) and then (abs(Last_Roll) < abs(Actual_Roll))) then
-        Increased_Speed := 200;
+        Addition_Speed := 200;
 
       -- 4e
       elsif (abs(Last_Pitch) < abs(Actual_Pitch)) then
-        Increased_Speed := 150;
+        Addition_Speed := 150;
 
       -- 4f
       elsif (abs(Last_Roll) < abs(Actual_Roll)) then
-        Increased_Speed := 100;
+        Addition_Speed := 100;
 
       else
-        Increased_Speed := 0;
+        Addition_Speed := 0;
+      end if;
+
+      if(Addition_Speed > Increased_Speed) then
+        Increased_Speed := Addition_Speed;
       end if;
 
       Last_Pitch := Actual_Pitch;
@@ -336,10 +437,45 @@ package body fss is
         else
           Final_Speed := 1000;
         end if;
+        Increased_Speed := 0;
     end Maneuver_To_Speed;
-  end Maneuver_Data;
+
+  end Flight_Command;
 
 
+   protected body Emergency_Drift is
+
+     procedure Set_Drift is
+     begin
+         
+        Saved_Roll := 45;
+        Is_Emergency_Active := True;
+        End_Maneuver_Time := Ada.Real_Time.Clock + Ada.Real_Time.Seconds(3);
+    
+      end Set_Drift;
+
+     procedure Get_Drift (Evasion_Mode : out Boolean; Final_Roll : out Roll_Samples_Type) is
+     begin
+         if(Is_Emergency_Active = True) then
+            if(Ada.Real_Time.Clock < End_Maneuver_Time) then
+               Evasion_Mode := True;
+               Final_Roll := Saved_Roll;
+
+            else
+               Evasion_Mode := False;
+               Is_Emergency_Active := False;
+               Final_Roll := 0; 
+
+            end if;   
+         
+         else
+            Evasion_Mode := False;
+
+         end if;
+      end Get_Drift;
+
+   end Emergency_Drift;
+    
 
   protected body Console_Protector is
         procedure Log_Start (Name : String) is
@@ -375,10 +511,10 @@ package body fss is
 
 
 
-    ----------------------------------------------------------------------
+    ---------------------------------------------------------------------- -----------------------------------------------------------------------
     ------------- procedimientos para probar los dispositivos
     ------------- SE DEBERÁN QUITAR PARA EL PROYECTO
-    ----------------------------------------------------------------------
+    ---------------------------------------------------------------------- -----------------------------------------------------------------------
 
 --1b las tareas arrancan automáticamente al iniciar el programa
 begin
