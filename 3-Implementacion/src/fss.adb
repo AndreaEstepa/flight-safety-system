@@ -302,7 +302,7 @@ package body fss is
 
 
 
-task body Collison is
+task body Collision is
   Current_D: Distance_Samples_Type;
   Is_Obstacle : Boolean := False;
   Siguiente_instance : Time;
