@@ -4,56 +4,18 @@
 --Alberto Navarro Muñoz
 --Víctor Romera Oliva
 
---------------------------------------------------------------------------------
--- RESUMEN DE ACTUALIZACIONES Y CORRECCIONES:
---
--- 1. Objeto Protegido (Console_Protector): Se ha implementado para garantizar
---    exclusión mutua en la terminal. Evita condiciones de carrera y la
---    corrupción del texto al imprimir desde múltiples tareas concurrentes.
--- 2. Centralización de I/O: Todas las llamadas a Start_Activity, Finish_Activity,
---    Display_Message y la actualización de los 6 sensores se han enrutado
---    a través del Console_Protector.
--- 3. Corrección Lógica Altitud: Modificados los topes de 10.000m y 2.000m en
---    la tarea Pitch_Roll. Ahora se evalúa la intención del piloto (Target_Pitch)
---    para permitir recuperar la altitud sin que la aeronave quede atascada.
--- 4. Nomenclatura: Se han traducido los identificadores de los objetos
---    protegidos y sus métodos al inglés según las preferencias del profesor.
--- 5. Eliminacion de las tareas de prueba
--- 6. COLLISION
-
---------------------------------------------------------------------------------
-
-
 with Kernel.Serial_Output; use Kernel.Serial_Output;
 with Ada.Real_Time; use Ada.Real_Time;
 with System; use System;
-
 with Tools; use Tools;
 with devicesFSS_V1; use devicesFSS_V1;
-
--- NO ACTIVAR ESTE PAQUETE MIENTRAS NO SE TENGA PROGRAMADA LA INTERRUPCION
--- Packages needed to generate button interrupts
--- with Ada.Interrupts.Names;
--- with Button_Interrupt; use Button_Interrupt;
-
-
 package body fss is
-
-    ----------------------------------------------------------------------
-    ------------- procedure exported
-    ----------------------------------------------------------------------
     procedure Background is
     begin
       loop
         null;
       end loop;
     end Background;
-    ----------------------------------------------------------------------
-
-    -----------------------------------------------------------------------
-    ------------- declaration of protected objects
-    -----------------------------------------------------------------------
-
     protected Maneuver_Data is
         procedure Register_Maneuver (Actual_Pitch : in Pitch_Samples_Type; Actual_Roll : in Roll_Samples_Type);
         procedure Maneuver_To_Speed (Initial_Speed : in Speed_Samples_Type; Final_Speed : out Speed_Samples_Type);
@@ -62,8 +24,6 @@ package body fss is
         Last_Pitch : Pitch_Samples_Type := 0;
         Increased_Speed : Speed_Samples_Type := 0;
     end Maneuver_Data;
-
-
     protected Console_Protector is
         pragma Priority (10); -- Prioridad alta para evitar inversión de prioridades
         procedure Log_Start (Name : String);
@@ -76,54 +36,32 @@ package body fss is
                                   Pow_N   : Power_Samples_Type;
                                   Joy_N   : Joystick_Samples_Type);
     end Console_Protector;
-
-
-    -----------------------------------------------------------------------
-    ------------- declaration of tasks
-    -----------------------------------------------------------------------
-
-
    task Control_Velocidad_Task is
       pragma Priority (5);
    end Control_Velocidad_Task;
-
    task Display_Task is
       pragma Priority (4);
    end Display_Task;
-
     task Pitch_Roll is
       pragma Priority(5);
     end Pitch_Roll;
-
     task Altitude is
       pragma Priority(5);
     end Altitude;
-
-
-    -----------------------------------------------------------------------
-    ------------- body of tasks
-    -----------------------------------------------------------------------
-
-
    task body Control_Velocidad_Task is
       Current_S: Speed_Samples_Type := 0;
       Base_Speed: Speed_Samples_type := 0;
       Calculated_S: Speed_Samples_type := 0;
       Current_Pw: Power_Samples_Type := 0;
-
       Siguiente_instance : Time;
       Intervalo : Time_Span := Milliseconds(300);
-
       begin
         Siguiente_instance := Big_Bang + Intervalo;
         loop
           Console_Protector.Log_Start ("Control_Velocidad");
-          --1i + 4a
           Read_Power (Current_Pw);
-          --4b
           Base_Speed := Speed_Samples_type (float (Current_Pw) * 1.2);
           Maneuver_Data.Maneuver_To_Speed(Base_Speed, Calculated_S); -- Llamada a la función del objeto protegido
-          --4c y 4d
           if (Calculated_S >= 1000) then
                Calculated_S := 1000;
                Light_2 (On);
@@ -137,13 +75,8 @@ package body fss is
           Console_Protector.Log_Finish ("Control_Velocidad");
           delay until (Siguiente_instance);
           Siguiente_instance := Siguiente_instance + Intervalo;
-
         end loop;
-
     end Control_Velocidad_Task;
-
-
-   --7a
    task body Display_Task is
       Current_A: Altitude_Samples_Type := 0;
       Current_Pw: Power_Samples_Type := 0;
@@ -151,134 +84,88 @@ package body fss is
       Current_S : Speed_Samples_Type := 0;
       Pitch_N   : Pitch_Samples_Type;
       Roll_N    : Roll_Samples_Type;
-      --ajustes del delay
       Siguiente_instance : Time;
       Intervalo : Time_Span := Milliseconds(1000);
    begin
       Siguiente_instance := Big_Bang + Intervalo;
       loop
          Console_Protector.Log_Start ("Display_Monitor");
-
          Current_A := Read_Altitude;
          Read_Power (Current_Pw);
          Current_S := Read_Speed;
          Read_Joystick (Current_J);
          Pitch_N := Read_Pitch;
          Roll_N := Read_Roll;
-
-         -- Sustituimos las 6 llamadas individuales por la llamada protegida
          Console_Protector.Update_Display (Pitch_N, Roll_N, Current_A, Current_S, Current_Pw, Current_J);
-
          Console_Protector.Log_Finish ("Display_Monitor");
-
          delay until (Siguiente_instance);
          Siguiente_instance := Siguiente_instance + Intervalo;
       end loop;
    end Display_Task;
-
-
-
-------------------------------------------------------------------------------------------------------------------------------------------
---NOVEDADES
-------------------------------------------------------------------------------------------------------------------------------------------
-
-
     task body Pitch_Roll is
       Current_J: Joystick_Samples_Type := (0,0);
       Target_Pitch: Pitch_Samples_Type := 0;
       Target_Roll: Roll_Samples_Type := 0;
       Aircraft_Pitch: Pitch_Samples_Type;
       Aircraft_Roll: Roll_Samples_Type;
-
       Current_A: Altitude_Samples_Type := 8000;
-
-      ----ajustes del delay
       Siguiente_instance : Time;
       Intervalo : Time_Span := Milliseconds(200);
     begin
-      -- 2.k
       Siguiente_instance := Big_Bang + Intervalo;
          loop
             Console_Protector.Log_Start ("Pitch_Roll");
-
-            -- Lee Joystick y altura
             Read_Joystick (Current_J);
             Current_A := Read_Altitude;
-
-            -- establece Pitch y Roll en la aeronave
-
-            -- 1.g
             if ((Current_J(x) < -3) or (Current_J(x) > 3)) then
               Target_Pitch := Pitch_Samples_Type (Current_J(x));
             else
               Target_Pitch := 0;
             end if;
-
             if ((Current_J(y) < -3) or (Current_J(y) > 3)) then
                Target_Roll := Roll_Samples_Type (Current_J(y));
             else
               Target_Roll := 0;
             end if;
-
-            -- 1.h y 2.d
             if(Target_Pitch > 30) then
               Target_Pitch := Pitch_Samples_Type (30);
             elsif (Target_Pitch < -30) then
               Target_Pitch := Pitch_Samples_Type (-30);
             end if;
-
-            -- 1.h
             if(Target_Roll > 45) then
               Target_Roll := Roll_Samples_Type (45);
             elsif (Target_Roll < -45) then
               Target_Roll := Roll_Samples_Type (-45);
             end if;
-
-            --2.f 2.g
             if (Current_A <= 2000) then
               if (Target_Pitch < 0) then
                 Target_Pitch := Pitch_Samples_Type (0);
               end if;
               Target_Roll := Roll_Samples_Type (0);
             end if;
-
-            --2.i 2.j
             if (Current_A >= 10000) then
               if (Target_Pitch > 0) then
                 Target_Pitch := Pitch_Samples_Type (0);
               end if;
               Target_Roll := Roll_Samples_Type (0);
             end if;
-
             Maneuver_Data.Register_Maneuver(Target_Pitch, Target_Roll);
-            -------HAcer solo una vez el seteo
             Set_Aircraft_Pitch (Target_Pitch);
             Set_Aircraft_Roll (Target_Roll);
-
-
-
             Aircraft_Pitch := Read_Pitch;       -- lee la posición pitch de la aeronave
             Aircraft_Roll := Read_Roll;         -- lee la posición roll  de la aeronave
-
-            --3.e
             if(Aircraft_Roll > 35) then
               Console_Protector.Print_Alert("Alabeo en zona critica");
             elsif (Aircraft_Roll < -35) then
               Console_Protector.Print_Alert("Alabeo en zona critica");
             end if;
-
             Console_Protector.Log_Finish ("Pitch_Roll");
             delay until (Siguiente_instance);
             Siguiente_instance := Siguiente_instance + Intervalo;
          end loop;
-
-
     end Pitch_Roll;
-
-
    task body Altitude is
       Current_A: Altitude_Samples_Type := 8000;
-      ----ajustes del delay
       Siguiente_instance : Time;
       Intervalo : Time_Span := Milliseconds(200);
     begin
@@ -286,49 +173,31 @@ package body fss is
         loop
           Console_Protector.Log_Start ("Altitude");
           Current_A := Read_Altitude;
-
           if((Current_A > 9500) or (Current_A < 2500)) then ---2.h y 2.e
             Light_1 (On);
           else
             Light_1 (Off);
           end if;
-
           Console_Protector.Log_Finish ("Altitude");
           delay until (Siguiente_instance);
           Siguiente_instance := Siguiente_instance + Intervalo;
         end loop;
-
    end Altitude;
-
-------------------------------------------------------------------------------------------------------------------------------------------
---Cuerpos de los objetos protegidos
-------------------------------------------------------------------------------------------------------------------------------------------
-
    protected body Maneuver_Data is
     procedure Register_Maneuver (Actual_Pitch : in Pitch_Samples_Type; Actual_Roll : in Roll_Samples_Type) is
     begin
-
-       -- 4g He puesto and then para que no haga falta que mire ambas condiciones: si la primera es falsa deja de evaluar.
       if ((abs(Last_Pitch) < abs(Actual_Pitch)) and then (abs(Last_Roll) < abs(Actual_Roll))) then
         Increased_Speed := 200;
-
-      -- 4e
       elsif (abs(Last_Pitch) < abs(Actual_Pitch)) then
         Increased_Speed := 150;
-
-      -- 4f
       elsif (abs(Last_Roll) < abs(Actual_Roll)) then
         Increased_Speed := 100;
-
       else
         Increased_Speed := 0;
       end if;
-
       Last_Pitch := Actual_Pitch;
       Last_Roll := Actual_Roll;
-
     end Register_Maneuver;
-
     procedure Maneuver_To_Speed (Initial_Speed : in Speed_Samples_Type; Final_Speed : out Speed_Samples_Type) is
       begin
         if ((Initial_Speed + Increased_Speed) <= 1000) then
@@ -338,25 +207,19 @@ package body fss is
         end if;
     end Maneuver_To_Speed;
   end Maneuver_Data;
-
-
-
   protected body Console_Protector is
         procedure Log_Start (Name : String) is
         begin
             Start_Activity (Name);
         end Log_Start;
-
         procedure Log_Finish (Name : String) is
         begin
             Finish_Activity (Name);
         end Log_Finish;
-
         procedure Print_Alert (Message : String) is
         begin
             Display_Message (Message);
         end Print_Alert;
-
         procedure Update_Display (Pitch_N : Pitch_Samples_Type;
                                   Roll_N  : Roll_Samples_Type;
                                   Alt_N   : Altitude_Samples_Type;
@@ -372,17 +235,7 @@ package body fss is
             Display_Joystick (Joy_N);
         end Update_Display;
     end Console_Protector;
-
-
-
-    ----------------------------------------------------------------------
-    ------------- procedimientos para probar los dispositivos
-    ------------- SE DEBERÁN QUITAR PARA EL PROYECTO
-    ----------------------------------------------------------------------
-
---1b las tareas arrancan automáticamente al iniciar el programa
 begin
   Console_Protector.Log_Start ("Programa Principal");
-
   Console_Protector.Log_Finish ("Programa Principal");
 end fss;
