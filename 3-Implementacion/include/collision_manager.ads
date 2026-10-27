@@ -1,3 +1,9 @@
+with Kernel.Serial_Output; use Kernel.Serial_Output;
+with Ada.Real_Time; use Ada.Real_Time;
+with System; use System;
+with Tools; use Tools;
+with devicesFSS_V1; use devicesFSS_V1;
+
 package collision_manager is
     function Time_To_Collission (Current_S : Speed_Samples_Type; Current_D : Distance_Samples_Type) return Time.Time_Span;
 
@@ -19,18 +25,7 @@ package collision_manager is
       End_Maneuver_Time : Time := Time_First;
     end Emergency_Drift;
 
-    procedure Maneuver_To_Speed (Initial_Speed : in Speed_Samples_Type; Final_Speed : out Speed_Samples_Type) is
-      begin
-        if ((Initial_Speed + Increased_Speed) <= 1000) then
-          Final_Speed := Initial_Speed + Increased_Speed;
-        else
-          Final_Speed := 1000;
-        end if;
-        Increased_Speed := 0;
-    end Maneuver_To_Speed;
-  end Flight_Command;
-
   task collision is
-    procedure order_drift;
+      pragma Priority(8);
   end collision;
 end collision_manager;

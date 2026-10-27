@@ -26,6 +26,16 @@ package body collision_manager is
       Last_Roll := Actual_Roll;
     end Register_Maneuver;
 
+    procedure Maneuver_To_Speed (Initial_Speed : in Speed_Samples_Type; Final_Speed : out Speed_Samples_Type) is
+      begin
+        if ((Initial_Speed + Increased_Speed) <= 1000) then
+          Final_Speed := Initial_Speed + Increased_Speed;
+        else
+          Final_Speed := 1000;
+        end if;
+        Increased_Speed := 0;
+    end Maneuver_To_Speed;
+
    protected body Emergency_Drift is
      procedure Set_Drift is
      begin

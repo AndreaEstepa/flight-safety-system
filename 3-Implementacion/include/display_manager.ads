@@ -1,3 +1,9 @@
+with Kernel.Serial_Output; use Kernel.Serial_Output;
+with Ada.Real_Time; use Ada.Real_Time;
+with System; use System;
+with Tools; use Tools;
+with devicesFSS_V1; use devicesFSS_V1;
+
 package display_manager is
     protected Console_Protector is
         pragma Priority (10);
@@ -13,5 +19,6 @@ package display_manager is
     end Console_Protector;
 
     task display_task is
+      pragma Priority (4);
     end display_task;
 end display_manager;
