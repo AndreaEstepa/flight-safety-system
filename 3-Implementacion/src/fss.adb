@@ -11,7 +11,6 @@ with Tools; use Tools;
 with devicesFSS_V1; use devicesFSS_V1;
 
 with collision_manager;
-with console_protector;
 with current_speed_altitude_manager;
 with display_manager;
 with pitch_roll_command;
