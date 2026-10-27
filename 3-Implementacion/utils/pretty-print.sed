@@ -6,6 +6,13 @@ s/--.*$//
 s/\t/   /g
 s/[[:blank:]]+$//
 
+# Replace several contiguous empty lines by a single one.
+:a;N;$!ba;s/\n{3,}/\n/g
+
+# Remove leading and trailing empty lines in the whole file.
+s/^\n+//
+s/\n+$//
+
 # Normalise spacing around parentheses and commas.
 s/[[:blank:]]+\(/ (/g
 s/\([[:blank:]]*/(/g
