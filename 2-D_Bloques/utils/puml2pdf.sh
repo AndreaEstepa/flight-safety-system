@@ -11,12 +11,18 @@ INPUT_FILE="${1:?"Usage: $0 INPUT.PUML [OUTPUT.PDF]"}"
 OUTPUT_FILE="${2:-"${INPUT_FILE%.*}.pdf"}"
 TMP_FILE="$(mktemp -t "puml.XXXXXX.svg")"
 
-cat "$INPUT_FILE" | plantuml \
+INPUT_FILE_FILENAME="$(basename "$INPUT_FILE")"
+INPUT_FILE_WORKDIR="$(dirname "$INPUT_FILE")"
+OLDPWD="$(pwd)"
+
+cd "$INPUT_FILE_WORKDIR"
+cat "$INPUT_FILE_FILENAME" | plantuml \
     --check-before-run \
     --pipe \
     --svg \
     --verbose \
     > "$TMP_FILE"
+cd "$OLDPWD"
 
 echo "![](${TMP_FILE})" | pandoc \
     --from markdown \
