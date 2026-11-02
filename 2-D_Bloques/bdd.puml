@@ -1,4 +1,4 @@
-@startuml fss
+@startuml
 
 skin rose
 
@@ -22,14 +22,22 @@ object "collision_manager" as b1 <<block>> {
     <i>values</i>
     ---
     ---
+    <i>parts</i>
+    ---
+    ---
     <i>references</i>
     ---
     ---
     <i>operations</i>
     ---
     ---
-    <i>ports</i>
+    <i>constraints</i>
     ---
+    ---
+    <i>receptions</i>
+    ---
+    ---
+    <i>ports</i>
     ---
 }
 
@@ -37,14 +45,22 @@ object "current_speed_altitude_manager" as b2 <<block>> {
     <i>values</i>
     ---
     ---
+    <i>parts</i>
+    ---
+    ---
     <i>references</i>
     ---
     ---
     <i>operations</i>
     ---
     ---
-    <i>ports</i>
+    <i>constraints</i>
     ---
+    ---
+    <i>receptions</i>
+    ---
+    ---
+    <i>ports</i>
     ---
 }
 
@@ -52,14 +68,22 @@ object "display_manager" as b3 <<block>> {
     <i>values</i>
     ---
     ---
+    <i>parts</i>
+    ---
+    ---
     <i>references</i>
     ---
     ---
     <i>operations</i>
     ---
     ---
-    <i>ports</i>
+    <i>constraints</i>
     ---
+    ---
+    <i>receptions</i>
+    ---
+    ---
+    <i>ports</i>
     ---
 }
 
@@ -67,14 +91,22 @@ object "pitch_roll_command" as b4 <<block>> {
     <i>values</i>
     ---
     ---
+    <i>parts</i>
+    ---
+    ---
     <i>references</i>
     ---
     ---
     <i>operations</i>
     ---
     ---
-    <i>ports</i>
+    <i>constraints</i>
     ---
+    ---
+    <i>receptions</i>
+    ---
+    ---
+    <i>ports</i>
     ---
 }
 
@@ -82,14 +114,22 @@ object "speed" as b5 <<block>> {
     <i>values</i>
     ---
     ---
+    <i>parts</i>
+    ---
+    ---
     <i>references</i>
     ---
     ---
     <i>operations</i>
     ---
     ---
-    <i>ports</i>
+    <i>constraints</i>
     ---
+    ---
+    <i>receptions</i>
+    ---
+    ---
+    <i>ports</i>
     ---
 }
 
