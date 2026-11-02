@@ -1,0 +1,17 @@
+object ControllerCollision {
+    <i>values</i>
+    ---
+    CurrentDistanceToObstacle : int
+    IsThePilotSeated : boolean
+    CurrentLightIntensity : int
+    ---
+    <i>references</i>
+    ---
+    Current Speed and Altitude Command
+    ---
+    <i>ports</i>
+    ---
+    Obstacle Distance
+    Pilot Seat
+    Light Intensity
+}

@@ -1,0 +1,4 @@
+object "Selected Mode Command" as CommandSelectedMode <<Block>>
+object "Pitch and Roll Command" as CommandPitchRoll <<Block>>
+object "Current Speed and Altitude Command" as CommandCurrentSpeedAltitude <<Block>>
+object "Status Record Command" as CommandStatusRecord <<Block>>

@@ -1,0 +1,11 @@
+SensorBase <|-up- SensorButton
+SensorBase <|-up- SensorJoystick
+SensorBase <|-up- SensorCurrentPitchRoll
+SensorBase <|-up- SensorCurrentAltitude
+SensorBase <|-up- SensorPilotPower
+SensorBase <|-up- SensorCurrentSpeed
+SensorBase <|-up- SensorObstacleDistance
+SensorBase <|-up- SensorPilotSeat
+SensorBase <|-up- SensorLightIntensity
+
+DevicesIF <.right. SensorBase

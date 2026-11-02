@@ -1,0 +1,43 @@
+@startuml
+
+skin rose
+
+skinparam RoundCorner 5
+
+!include_once components/fss-v2.puml
+
+component FSS {
+    !include_once declarations/abstract-devices.puml
+    !include_once declarations/types.puml
+
+    package actuators {
+        !include_once declarations/actuators.puml
+    }
+
+    package sensors {
+        !include_once declarations/sensors.puml
+    }
+
+    package controllers {
+        !include_once declarations/commands.puml
+        !include_once declarations/controllers.puml
+    }
+}
+
+!include_once bodies/abstract-devices.puml
+!include_once bodies/actuators.puml
+!include_once bodies/commands.puml
+!include_once bodies/controllers.puml
+!include_once bodies/sensors.puml
+!include_once bodies/types.puml
+
+!include_once relationships/actuator-adapters.puml
+!include_once relationships/collision-controller.puml
+!include_once relationships/display-controller.puml
+!include_once relationships/interrupt-handler.puml
+!include_once relationships/position-altitude-controller.puml
+!include_once relationships/selected-mode-command.puml
+!include_once relationships/sensor-adapters.puml
+!include_once relationships/speed-controller.puml
+
+@enduml

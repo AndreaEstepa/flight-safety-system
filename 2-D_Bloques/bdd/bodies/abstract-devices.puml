@@ -1,0 +1,11 @@
+object ActuatorBase {
+    <i>operations</i>
+    ---
+    {abstract} +Write()
+}
+
+object SensorBase {
+    <i>operations</i>
+    ---
+    {abstract} +Read(): int
+}

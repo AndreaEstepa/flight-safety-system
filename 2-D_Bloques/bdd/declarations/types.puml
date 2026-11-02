@@ -1,0 +1,2 @@
+object "Mode" as TypeMode <<DataType>>
+object "String" as TypeString <<DataType>>

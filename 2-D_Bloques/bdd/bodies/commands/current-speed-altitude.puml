@@ -1,0 +1,5 @@
+object CommandCurrentSpeedAltitude {
+    <i>operations</i>
+    ---
+    +Run()
+}

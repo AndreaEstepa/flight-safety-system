@@ -1,0 +1,29 @@
+object ActuatorAlarm {
+    <i>operations</i>
+    ---
+    +Write()
+}
+
+object ActuatorLights {
+    <i>operations</i>
+    ---
+    +Write()
+}
+
+object ActuatorPitchRoll {
+    <i>operations</i>
+    ---
+    +Write()
+}
+
+object ActuatorEngineSpeed {
+    <i>operations</i>
+    ---
+    +Write()
+}
+
+object ActuatorDisplay {
+    <i>operations</i>
+    ---
+    +Write()
+}

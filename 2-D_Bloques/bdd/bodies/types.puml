@@ -1,0 +1,4 @@
+object TypeMode {
+    +Automatic
+    +Manual
+}

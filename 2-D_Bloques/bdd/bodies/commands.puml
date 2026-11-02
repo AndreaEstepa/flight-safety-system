@@ -1,0 +1,4 @@
+!include_once commands/selected-mode.puml
+!include_once commands/pitch-roll.puml
+!include_once commands/current-speed-altitude.puml
+!include_once commands/status-record.puml

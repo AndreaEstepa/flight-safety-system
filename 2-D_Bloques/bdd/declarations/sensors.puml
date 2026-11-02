@@ -1,0 +1,9 @@
+object "Button" as SensorButton <<Block>>
+object "Joystick" as SensorJoystick <<Block>>
+object "Current Pitch and Roll" as SensorCurrentPitchRoll <<Block>>
+object "Current Altitude" as SensorCurrentAltitude <<Block>>
+object "Pilot Power" as SensorPilotPower <<Block>>
+object "Current Speed" as SensorCurrentSpeed <<Block>>
+object "Obstacle Distance" as SensorObstacleDistance <<Block>>
+object "Pilot Seat" as SensorPilotSeat <<Block>>
+object "Light Intensity" as SensorLightIntensity <<Block>>

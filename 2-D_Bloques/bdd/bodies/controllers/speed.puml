@@ -1,0 +1,17 @@
+object ControllerSpeed {
+    <i>values</i>
+    ---
+    CurrentSpeed : int
+    ---
+    <i>references</i>
+    ---
+    Pitch and Roll Command
+    Current Speed and Altitude Command
+    ---
+    <i>ports</i>
+    ---
+    Lights
+    Engine Speed
+    Pilot Power
+    Current Speed
+}

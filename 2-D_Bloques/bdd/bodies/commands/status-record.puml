@@ -1,0 +1,5 @@
+object CommandStatusRecord {
+    <i>operations</i>
+    ---
+    +Run()
+}

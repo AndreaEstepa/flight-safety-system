@@ -1,0 +1,53 @@
+object SensorButton {
+    <i>operations</i>
+    ---
+    +Read(): int
+}
+
+object SensorJoystick {
+    <i>operations</i>
+    ---
+    +Read(): int
+}
+
+object SensorCurrentPitchRoll {
+    <i>operations</i>
+    ---
+    +Read(): int
+}
+
+object SensorCurrentAltitude {
+    <i>operations</i>
+    ---
+    +Read(): int
+}
+
+object SensorPilotPower {
+    <i>operations</i>
+    ---
+    +Read(): int
+}
+
+object SensorCurrentSpeed {
+    <i>operations</i>
+    ---
+    +Read(): int
+}
+
+object SensorObstacleDistance {
+    <i>operations</i>
+    ---
+    +Read(): int
+}
+
+object SensorPilotSeat {
+    <i>operations</i>
+    ---
+    +Read(): int
+}
+
+object SensorLightIntensity {
+    <i>operations</i>
+    ---
+    +Read(): int
+}

@@ -1,0 +1,5 @@
+object CommandSelectedMode {
+    <i>operations</i>
+    ---
+    +Run()
+}

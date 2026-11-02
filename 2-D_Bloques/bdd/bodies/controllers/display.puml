@@ -1,0 +1,14 @@
+object ControllerDisplay {
+    <i>references</i>
+    ---
+    Status Record Command
+    String
+    ---
+    <i>operations</i>
+    ---
+    +Show(message : String)
+    ---
+    <i>ports</i>
+    ---
+    Display
+}
