@@ -19,15 +19,15 @@ component FSS {
     }
 
     package controllers {
-        !include_once declarations/commands.puml
         !include_once declarations/controllers.puml
+        !include_once declarations/data-models.puml
     }
 }
 
 !include_once bodies/abstract-devices.puml
 !include_once bodies/actuators.puml
-!include_once bodies/commands.puml
 !include_once bodies/controllers.puml
+!include_once bodies/data-models.puml
 !include_once bodies/sensors.puml
 !include_once bodies/types.puml
 
@@ -36,7 +36,7 @@ component FSS {
 !include_once relationships/display-controller.puml
 !include_once relationships/interrupt-handler.puml
 !include_once relationships/position-altitude-controller.puml
-!include_once relationships/selected-mode-command.puml
+!include_once relationships/selected-mode-data-model.puml
 !include_once relationships/sensor-adapters.puml
 !include_once relationships/speed-controller.puml
 
