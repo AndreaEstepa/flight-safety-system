@@ -10,18 +10,18 @@ component FSS {
     !include_once declarations/abstract-devices.puml
     !include_once declarations/types.puml
 
-    package actuators {
+'   package actuators {
         !include_once declarations/actuators.puml
-    }
+'   }
 
-    package sensors {
+'   package sensors {
         !include_once declarations/sensors.puml
-    }
+'   }
 
-    package controllers {
+'   package controllers {
         !include_once declarations/controllers.puml
         !include_once declarations/data-models.puml
-    }
+'   }
 }
 
 !include_once bodies/abstract-devices.puml
