@@ -1,19 +1,19 @@
-ActuatorAlarm -[hidden]right- ActuatorLights
-ActuatorLights -[hidden]right- ActuatorPitchRoll
-ActuatorPitchRoll -[hidden]right- ActuatorEngineSpeed
-ActuatorEngineSpeed -[hidden]right- ActuatorDisplay
+ActuatorAlarm -[hidden]left- ActuatorLights
+ActuatorLights -[hidden]left- ActuatorPitchRoll
+ActuatorPitchRoll -[hidden]left- ActuatorEngineSpeed
+ActuatorEngineSpeed -[hidden]left- ActuatorDisplay
 
-ControllerPositionAltitude -[hidden]right- ControllerSpeed
-ControllerSpeed -[hidden]right- ControllerCollision
-ControllerCollision -[hidden]right- ControllerDisplay
+ControllerPositionAltitude -[hidden]left- ControllerSpeed
+ControllerSpeed -[hidden]left- ControllerCollision
+ControllerCollision -[hidden]left- ControllerDisplay
 
-SensorJoystick -[hidden]right- SensorCurrentPitchRoll
-SensorCurrentPitchRoll -[hidden]right- SensorCurrentAltitude
-SensorCurrentAltitude -[hidden]right- SensorPilotPower
-SensorPilotPower -[hidden]right- SensorCurrentSpeed
-SensorCurrentSpeed -[hidden]right- SensorObstacleDistance
-SensorObstacleDistance -[hidden]right- SensorPilotSeat
-SensorPilotSeat -[hidden]right- SensorLightIntensity
+SensorJoystick -[hidden]left- SensorCurrentPitchRoll
+SensorCurrentPitchRoll -[hidden]left- SensorCurrentAltitude
+SensorCurrentAltitude -[hidden]left- SensorPilotPower
+SensorPilotPower -[hidden]left- SensorCurrentSpeed
+SensorCurrentSpeed -[hidden]left- SensorObstacleDistance
+SensorObstacleDistance -[hidden]left- SensorPilotSeat
+SensorPilotSeat -[hidden]left- SensorLightIntensity
 
 ActuatorPitchRoll -[hidden]down- ControllerPositionAltitude
 ControllerPositionAltitude -[hidden]down- SensorJoystick
@@ -31,8 +31,8 @@ ControllerCollision -[hidden]down- SensorObstacleDistance
 TypeMode -[hidden]down- InterruptHandler
 InterruptHandler -[hidden]down- SensorButton
 
-DataModelSelectedMode -[hidden]right- DataModelPitchRoll
-DataModelPitchRoll -[hidden]right- DataModelCurrentSpeedAltitude
-DataModelCurrentSpeedAltitude -[hidden]right- DataModelStatusRecord
+DataModelSelectedMode -[hidden]left- DataModelPitchRoll
+DataModelPitchRoll -[hidden]left- DataModelCurrentSpeedAltitude
+DataModelCurrentSpeedAltitude -[hidden]left- DataModelStatusRecord
 
-ComponentFSS -[hidden]left- ComponentFSSv2
+ComponentFSS -[hidden]right- ComponentFSSv2
