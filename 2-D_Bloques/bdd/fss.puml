@@ -1,5 +1,11 @@
 @startuml
 
+skin rose
+skinparam RoundCorner 5
+skinparam linetype ortho
+skinparam nodesep 0.35
+skinparam ranksep 0.55
+
 !include_once components/fss-v2.puml
 
 component FSS {
@@ -27,8 +33,7 @@ component FSS {
 !include_once bodies/sensors.puml
 !include_once bodies/types.puml
 
-!include_once relationships.puml
-
-!include_once beautify.puml
+!include_once relationships/beautify.puml
+!include_once relationships/real.puml
 
 @enduml
