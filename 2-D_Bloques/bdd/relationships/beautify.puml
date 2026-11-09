@@ -28,3 +28,8 @@ InterruptHandler -[hidden]down- SensorButton
 DataModelSelectedMode -[hidden]down- DataModelPitchRoll
 DataModelPitchRoll -[hidden]down- DataModelCurrentSpeedAltitude
 DataModelCurrentSpeedAltitude -[hidden]down- DataModelStatusRecord
+
+ComponentFSS -[hidden]right- ComponentFSSv2
+
+PackageActuators -[hidden]down- PackageControllers
+PackageControllers -[hidden]down- PackageSensors
