@@ -1,0 +1,36 @@
+skin rose
+skinparam RoundCorner 5
+skinparam linetype ortho
+skinparam nodesep 0.35
+skinparam ranksep 0.55
+
+ActuatorAlarm -[hidden]right- ActuatorLights
+ActuatorLights -[hidden]right- ActuatorPitchRoll
+ActuatorPitchRoll -[hidden]right- ActuatorEngineSpeed
+ActuatorEngineSpeed -[hidden]right- ActuatorDisplay
+
+ControllerPositionAltitude -[hidden]right- ControllerSpeed
+ControllerSpeed -[hidden]right- ControllerCollision
+ControllerCollision -[hidden]right- ControllerDisplay
+
+SensorJoystick -[hidden]right- SensorCurrentPitchRoll
+SensorCurrentPitchRoll -[hidden]right- SensorCurrentAltitude
+SensorCurrentAltitude -[hidden]right- SensorPilotPower
+SensorPilotPower -[hidden]right- SensorCurrentSpeed
+SensorCurrentSpeed -[hidden]right- SensorObstacleDistance
+SensorObstacleDistance -[hidden]right- SensorPilotSeat
+SensorPilotSeat -[hidden]right- SensorLightIntensity
+
+ActuatorPitchRoll -[hidden]down- ControllerPositionAltitude
+ActuatorEngineSpeed -[hidden]down- ControllerSpeed
+ActuatorDisplay -[hidden]down- ControllerDisplay
+ControllerPositionAltitude -[hidden]down- SensorCurrentPitchRoll
+ControllerSpeed -[hidden]down- SensorPilotPower
+ControllerCollision -[hidden]down- SensorObstacleDistance
+
+TypeMode -[hidden]down- InterruptHandler
+InterruptHandler -[hidden]down- SensorButton
+
+DataModelSelectedMode -[hidden]down- DataModelPitchRoll
+DataModelPitchRoll -[hidden]down- DataModelCurrentSpeedAltitude
+DataModelCurrentSpeedAltitude -[hidden]down- DataModelStatusRecord
