@@ -8,19 +8,19 @@ skinparam ranksep 0.55
 
 !include_once components/fss-v2.puml
 
-component FSS {
+component "FSS" as ComponentFSS {
     !include_once declarations/abstract-devices.puml
     !include_once declarations/types.puml
 
-    package actuators {
+    package "actuators" as PackageActuators {
         !include_once declarations/actuators.puml
     }
 
-    package sensors {
+    package "sensors" as PackageSensors {
         !include_once declarations/sensors.puml
     }
 
-    package controllers {
+    package "controllers" as PackageControllers {
         !include_once declarations/controllers.puml
         !include_once declarations/data-models.puml
     }
