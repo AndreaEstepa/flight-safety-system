@@ -1,5 +1,4 @@
 object DataModelStatusRecord {
     <i>operations</i>
     ---
-    +Run()
 }

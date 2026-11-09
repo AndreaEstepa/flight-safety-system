@@ -1,5 +1,4 @@
 object DataModelPitchRoll {
     <i>operations</i>
     ---
-    +Run()
 }

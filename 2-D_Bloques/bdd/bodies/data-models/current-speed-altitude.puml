@@ -1,5 +1,4 @@
 object DataModelCurrentSpeedAltitude {
     <i>operations</i>
     ---
-    +Run()
 }

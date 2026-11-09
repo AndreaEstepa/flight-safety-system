@@ -1,7 +1,7 @@
 object ActuatorBase {
     <i>operations</i>
     ---
-    {abstract} +Write()
+    {abstract} +Write(data : int)
 }
 
 object SensorBase {
