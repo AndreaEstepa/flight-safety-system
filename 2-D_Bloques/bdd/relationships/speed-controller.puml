@@ -1,6 +1,0 @@
-ControllerSpeed --up-> ActuatorLights
-ControllerSpeed --up-> ActuatorEngineSpeed
-ControllerSpeed --down-> SensorPilotPower
-ControllerSpeed --down-> SensorCurrentSpeed
-ControllerSpeed .down.> CommandPitchRoll
-ControllerSpeed .down.> CommandCurrentSpeedAltitude

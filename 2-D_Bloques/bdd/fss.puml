@@ -31,13 +31,6 @@ component FSS {
 !include_once bodies/sensors.puml
 !include_once bodies/types.puml
 
-!include_once relationships/actuator-adapters.puml
-!include_once relationships/collision-controller.puml
-!include_once relationships/display-controller.puml
-!include_once relationships/interrupt-handler.puml
-!include_once relationships/position-altitude-controller.puml
-!include_once relationships/selected-mode-data-model.puml
-!include_once relationships/sensor-adapters.puml
-!include_once relationships/speed-controller.puml
+!include_once relationships/all.puml
 
 @enduml

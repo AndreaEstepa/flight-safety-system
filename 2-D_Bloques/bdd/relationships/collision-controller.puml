@@ -1,6 +1,0 @@
-ControllerCollision ..up.> ActuatorPitchRoll
-ControllerCollision --down-> SensorObstacleDistance
-ControllerCollision --down-> SensorPilotSeat
-ControllerCollision --down-> SensorLightIntensity
-ControllerCollision .up.> CommandStatusRecord
-ControllerCollision -down-> CommandCurrentSpeedAltitude

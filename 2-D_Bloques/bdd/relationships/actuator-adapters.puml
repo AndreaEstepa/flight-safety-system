@@ -1,7 +1,0 @@
-ActuatorBase <|-down- ActuatorAlarm
-ActuatorBase <|-down- ActuatorLights
-ActuatorBase <|-down- ActuatorPitchRoll
-ActuatorBase <|-down- ActuatorEngineSpeed
-ActuatorBase <|-down- ActuatorDisplay
-
-DevicesIF <.right. ActuatorBase

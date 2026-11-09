@@ -1,7 +1,0 @@
-ControllerPositionAltitude --up-> ActuatorLights
-ControllerPositionAltitude --up-> ActuatorPitchRoll
-ControllerPositionAltitude --down-> SensorJoystick
-ControllerPositionAltitude --down-> SensorCurrentPitchRoll
-ControllerPositionAltitude --down-> SensorCurrentAltitude
-ControllerPositionAltitude -down-> CommandPitchRoll
-ControllerPositionAltitude -down-> CommandCurrentSpeedAltitude

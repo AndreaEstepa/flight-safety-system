@@ -1,2 +1,0 @@
-ControllerDisplay --up-> ActuatorDisplay
-ControllerDisplay -up-> CommandStatusRecord
