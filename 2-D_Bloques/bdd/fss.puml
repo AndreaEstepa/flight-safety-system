@@ -12,18 +12,18 @@ component "FSS" as ComponentFSS {
     !include_once declarations/abstract-devices.puml
     !include_once declarations/types.puml
 
-    package "actuators" as PackageActuators {
+'   package "actuators" as PackageActuators {
         !include_once declarations/actuators.puml
-    }
+'   }
 
-    package "sensors" as PackageSensors {
+'   package "sensors" as PackageSensors {
         !include_once declarations/sensors.puml
-    }
+'   }
 
-    package "controllers" as PackageControllers {
+'   package "controllers" as PackageControllers {
         !include_once declarations/controllers.puml
         !include_once declarations/data-models.puml
-    }
+'   }
 }
 
 !include_once bodies/abstract-devices.puml
