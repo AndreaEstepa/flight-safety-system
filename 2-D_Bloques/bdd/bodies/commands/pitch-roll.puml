@@ -1,4 +1,4 @@
-object CommandPitchRoll {
+object DataModelPitchRoll {
     <i>operations</i>
     ---
     +Run()

@@ -1,4 +1,4 @@
-object CommandCurrentSpeedAltitude {
+object DataModelCurrentSpeedAltitude {
     <i>operations</i>
     ---
     +Run()

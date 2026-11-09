@@ -7,7 +7,7 @@ object ControllerCollision {
     ---
     <i>references</i>
     ---
-    Current Speed and Altitude Command
+    Current Speed and Altitude
     ---
     <i>ports</i>
     ---

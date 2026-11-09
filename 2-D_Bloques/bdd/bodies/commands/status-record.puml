@@ -1,4 +1,4 @@
-object CommandStatusRecord {
+object DataModelStatusRecord {
     <i>operations</i>
     ---
     +Run()

@@ -1,4 +1,4 @@
-object "Selected Mode Command" as CommandSelectedMode <<Block>>
-object "Pitch and Roll Command" as CommandPitchRoll <<Block>>
-object "Current Speed and Altitude Command" as CommandCurrentSpeedAltitude <<Block>>
-object "Status Record Command" as CommandStatusRecord <<Block>>
+object "Selected Mode" as DataModelSelectedMode <<Block>>
+object "Pitch and Roll Command" as DataModelPitchRoll <<Block>>
+object "Current Speed and Altitude" as DataModelCurrentSpeedAltitude <<Block>>
+object "Status Record" as DataModelStatusRecord <<Block>>

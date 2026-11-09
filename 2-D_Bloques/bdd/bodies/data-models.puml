@@ -1,4 +1,4 @@
-!include_once commands/selected-mode.puml
-!include_once commands/pitch-roll.puml
-!include_once commands/current-speed-altitude.puml
-!include_once commands/status-record.puml
+!include_once data-models/selected-mode.puml
+!include_once data-models/pitch-roll.puml
+!include_once data-models/current-speed-altitude.puml
+!include_once data-models/status-record.puml

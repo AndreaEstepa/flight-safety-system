@@ -6,7 +6,7 @@ object ControllerSpeed {
     <i>references</i>
     ---
     Pitch and Roll Command
-    Current Speed and Altitude Command
+    Current Speed and Altitude
     ---
     <i>ports</i>
     ---

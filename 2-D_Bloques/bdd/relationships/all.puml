@@ -10,8 +10,8 @@ ControllerCollision ..up.> ActuatorPitchRoll
 ControllerCollision --down-> SensorObstacleDistance
 ControllerCollision --down-> SensorPilotSeat
 ControllerCollision --down-> SensorLightIntensity
-ControllerCollision .up.> CommandStatusRecord
-ControllerCollision -down-> CommandCurrentSpeedAltitude
+ControllerCollision .up.> DataModelStatusRecord
+ControllerCollision -down-> DataModelCurrentSpeedAltitude
 
 ControllerDisplay --up-> ActuatorDisplay
 ControllerDisplay -up-> DataModelStatusRecord
@@ -24,8 +24,8 @@ ControllerPositionAltitude --up-> ActuatorPitchRoll
 ControllerPositionAltitude --down-> SensorJoystick
 ControllerPositionAltitude --down-> SensorCurrentPitchRoll
 ControllerPositionAltitude --down-> SensorCurrentAltitude
-ControllerPositionAltitude -down-> CommandPitchRoll
-ControllerPositionAltitude -down-> CommandCurrentSpeedAltitude
+ControllerPositionAltitude -down-> DataModelPitchRoll
+ControllerPositionAltitude -down-> DataModelCurrentSpeedAltitude
 
 DataModelSelectedMode +-up- TypeMode
 
@@ -45,5 +45,5 @@ ControllerSpeed --up-> ActuatorLights
 ControllerSpeed --up-> ActuatorEngineSpeed
 ControllerSpeed --down-> SensorPilotPower
 ControllerSpeed --down-> SensorCurrentSpeed
-ControllerSpeed .down.> CommandPitchRoll
-ControllerSpeed .down.> CommandCurrentSpeedAltitude
+ControllerSpeed .down.> DataModelPitchRoll
+ControllerSpeed .down.> DataModelCurrentSpeedAltitude
