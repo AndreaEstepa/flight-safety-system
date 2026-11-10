@@ -7,24 +7,24 @@ package body collision_manager is
    protected body Flight_Command is
     procedure Register_Maneuver (Actual_Pitch : in Pitch_Samples_Type; Actual_Roll : in Roll_Samples_Type) is
       Addition_Speed: Speed_Samples_Type := 0;
-    begin
-      if ((abs(Last_Pitch) < abs(Actual_Pitch)) and then (abs(Last_Roll) < abs(Actual_Roll))) then
-        Addition_Speed := 200;
-      -- 4e
-      elsif (abs(Last_Pitch) < abs(Actual_Pitch)) then
-        Addition_Speed := 150;
-      -- 4f
-      elsif (abs(Last_Roll) < abs(Actual_Roll)) then
-        Addition_Speed := 100;
-      else
-        Addition_Speed := 0;
-      end if;
-      if(Addition_Speed > Increased_Speed) then
-        Increased_Speed := Addition_Speed;
-      end if;
-      Last_Pitch := Actual_Pitch;
-      Last_Roll := Actual_Roll;
-    end Register_Maneuver;
+      begin
+         if ((abs(Last_Pitch) < abs(Actual_Pitch)) and then (abs(Last_Roll) < abs(Actual_Roll))) then
+         Addition_Speed := 200;
+         -- 4e
+         elsif (abs(Last_Pitch) < abs(Actual_Pitch)) then
+         Addition_Speed := 150;
+         -- 4f
+         elsif (abs(Last_Roll) < abs(Actual_Roll)) then
+         Addition_Speed := 100;
+         else
+         Addition_Speed := 0;
+         end if;
+         if(Addition_Speed > Increased_Speed) then
+         Increased_Speed := Addition_Speed;
+         end if;
+         Last_Pitch := Actual_Pitch;
+         Last_Roll := Actual_Roll;
+      end Register_Maneuver;
 
     procedure Maneuver_To_Speed (Initial_Speed : in Speed_Samples_Type; Final_Speed : out Speed_Samples_Type) is
       begin
@@ -35,6 +35,7 @@ package body collision_manager is
         end if;
         Increased_Speed := 0;
     end Maneuver_To_Speed;
+   end Flight_Command;
 
    protected body Emergency_Drift is
      procedure Set_Drift is
