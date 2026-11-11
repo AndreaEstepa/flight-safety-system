@@ -1,0 +1,129 @@
+@startuml
+title Flight Safety System - secuencia de control concurrente
+
+hide footbox
+autonumber
+
+participant "main" as Main
+participant "FSS.Background" as FSS
+participant "Gestor de colisiones" as Collision
+participant "Gestor de altitud" as Altitude
+participant "Control de cabeceo y alabeo" as PitchRoll
+participant "Control de velocidad" as Speed
+participant "Monitor de pantalla" as Display
+participant "Flight_Command\n(objeto protegido)" as FlightCommand
+participant "Emergency_Drift\n(objeto protegido)" as EmergencyDrift
+participant "Sensores" as Sensors
+participant "Actuadores" as Actuators
+participant "Console_Protector\n(objeto protegido)" as Console
+
+note over Main,Display
+Las tareas son objetos de biblioteca y se ejecutan concurrentemente.
+main no las lanza explícitamente: permanece en FSS.Background.
+end note
+Main -> FSS: Background()
+activate FSS
+par Bucle principal
+    loop ejecución del sistema
+        FSS -> FSS: espera activa (null)
+    end
+else Colisión (cada 250 ms)
+    loop ciclo periódico
+        Collision -> Sensors: Read_Distance()
+        Sensors --> Collision: distancia
+        Collision -> Sensors: Read_Light_Intensity()
+        Sensors --> Collision: luminosidad
+        Collision -> Sensors: Read_Speed()
+        Sensors --> Collision: velocidad
+        opt distancia <= 5000
+            Collision -> Collision: calcular tiempo hasta colisión
+            Collision -> Sensors: Read_PilotPresence()
+            Sensors --> Collision: presencia del piloto
+            alt baja luminosidad o piloto ausente
+                opt tiempo < 15 s
+                    Collision -> Actuators: Alarm(4)
+                    opt tiempo < 10 s
+                        Collision -> EmergencyDrift: Set_Drift()
+                        EmergencyDrift --> Collision: alabeo de evasión (45°), activo 3 s
+                        opt la orden tarda más de 80 ms
+                            Collision -> Console: Print_Alert("Desvio fuera de plazo")
+                            Console -> Actuators: Display_Message(...)
+                        end
+                    end
+                end
+            else piloto presente y luminosidad suficiente
+                opt tiempo < 10 s
+                    Collision -> Actuators: Alarm(4)
+                end
+                opt tiempo < 5 s
+                    Collision -> EmergencyDrift: Set_Drift()
+                    EmergencyDrift --> Collision: alabeo de evasión (45°), activo 3 s
+                    opt la orden tarda más de 80 ms
+                        Collision -> Console: Print_Alert("Desvio fuera de plazo")
+                        Console -> Actuators: Display_Message(...)
+                    end
+                end
+            end
+        end
+    end
+else Control de altitud (cada 200 ms)
+    loop ciclo periódico
+        Altitude -> Sensors: Read_Altitude()
+        Sensors --> Altitude: altitud
+        alt Altitude fuera del intervalo [2500, 9500]
+            Altitude -> Actuators: Light_1(On)
+        else altitud dentro del intervalo
+            Altitude -> Actuators: Light_1(Off)
+        end
+    end
+else Control de cabeceo y alabeo (cada 200 ms)
+    loop ciclo periódico
+        PitchRoll -> Sensors: Read_Joystick()
+        Sensors --> PitchRoll: posición del joystick
+        PitchRoll -> Sensors: Read_Altitude()
+        Sensors --> PitchRoll: altitud
+        PitchRoll -> PitchRoll: calcular objetivos,\nlimitar ángulos y aplicar restricciones por altitud
+        PitchRoll -> EmergencyDrift: Get_Drift()
+        EmergencyDrift --> PitchRoll: modo de evasión y alabeo guardado
+        opt evasión activa
+            PitchRoll -> PitchRoll: sustituir alabeo objetivo por alabeo de evasión
+        end
+        PitchRoll -> FlightCommand: Register_Maneuver(cabeceo, alabeo)
+        PitchRoll -> Actuators: Set_Aircraft_Pitch(cabeceo)
+        PitchRoll -> Actuators: Set_Aircraft_Roll(alabeo)
+        PitchRoll -> Sensors: Read_Pitch()
+        Sensors --> PitchRoll: cabeceo actual
+        PitchRoll -> Sensors: Read_Roll()
+        Sensors --> PitchRoll: alabeo actual
+        opt alabeo actual > 35° o < -35°
+            PitchRoll -> Console: Print_Alert("Alabeo en zona critica")
+            Console -> Actuators: Display_Message(...)
+        end
+    end
+else Control de velocidad (cada 300 ms)
+    loop ciclo periódico
+        Speed -> Sensors: Read_Power()
+        Sensors --> Speed: potencia del piloto
+        Speed -> Speed: calcular velocidad base (potencia * 1.2)
+        Speed -> FlightCommand: Maneuver_To_Speed(velocidad base)
+        FlightCommand --> Speed: velocidad ajustada y reinicio del incremento
+        alt velocidad ajustada >= 1000 o <= 300
+            Speed -> Actuators: Light_2(On)
+            Speed -> Actuators: Set_Speed(límite entre 300 y 1000)
+        else velocidad dentro de límites
+            Speed -> Actuators: Light_2(Off)
+            Speed -> Actuators: Set_Speed(velocidad ajustada)
+        end
+    end
+else Monitor de pantalla (cada 1000 ms)
+    loop ciclo periódico
+        Display -> Sensors: Read_Altitude(), Read_Power(), Read_Speed()
+        Sensors --> Display: altitud, potencia y velocidad
+        Display -> Sensors: Read_Joystick(), Read_Pitch(), Read_Roll()
+        Sensors --> Display: joystick, cabeceo y alabeo
+        Display -> Console: Update_Display(muestras)
+        Console -> Actuators: mostrar cabeceo, alabeo,\naltitud, velocidad, potencia y joystick
+    end
+end
+
+@enduml
