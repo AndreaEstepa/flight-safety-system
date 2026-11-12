@@ -5,7 +5,7 @@ with Tools; use Tools;
 with devicesFSS_V1; use devicesFSS_V1;
 
 package collision_manager is
-    function Time_To_Collission (Current_S : Speed_Samples_Type; Current_D : Distance_Samples_Type) return Time.Time_Span;
+    function Time_To_Collission (Current_S : Speed_Samples_Type; Current_D : Distance_Samples_Type) return Time_Span;
 
     protected Flight_Command is
       procedure Register_Maneuver (Actual_Pitch : in Pitch_Samples_Type; Actual_Roll : in Roll_Samples_Type);

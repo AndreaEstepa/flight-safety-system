@@ -1,3 +1,6 @@
+with display_manager; use display_manager;
+with collision_manager; use collision_manager;
+
 package body speed is
    task body Control_Velocidad_Task is
       Current_S: Speed_Samples_Type := 0;

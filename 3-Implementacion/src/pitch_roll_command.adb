@@ -1,3 +1,6 @@
+with display_manager; use display_manager;
+with collision_manager; use collision_manager;
+
 package body pitch_roll_command is
     task body Pitch_Roll is
       Current_J: Joystick_Samples_Type := (0,0);

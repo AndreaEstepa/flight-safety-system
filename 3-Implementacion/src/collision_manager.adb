@@ -1,7 +1,14 @@
+with display_manager; use display_manager;
+
 package body collision_manager is
-    function Time_To_Collission (Current_S : Speed_Samples_Type; Current_D : Distance_Samples_Type) return Time.Time_Span is
+    function Time_To_Collission (Current_S : Speed_Samples_Type; Current_D : Distance_Samples_Type) return Time_Span is
       begin
-         return Ada.Real_Time.To_Time_Span  (Current_D/ Current_S);
+         -- Distancia en m y velocidad en km/h: t (s) = D / (S / 3.6)
+         if Current_S = 0 then
+            return Time_Span_Last;
+         end if;
+         return Ada.Real_Time.To_Time_Span
+                  (Duration (Float (Current_D) * 3.6 / Float (Current_S)));
     end Time_To_Collission;
 
    protected body Flight_Command is
@@ -89,8 +96,8 @@ task body Collision is
         T_Col := Time_To_Collission(Current_S, Current_D);
         if ((Current_L < 500) or  Read_PilotPresence /= 1) then
           -- 5e
-          if(T_Col < Ada.Real_Time_Seconds(15)) then
-            if(T_Col < Ada.Real_Time_Seconds(10)) then
+          if(T_Col < Ada.Real_Time.Seconds(15)) then
+            if(T_Col < Ada.Real_Time.Seconds(10)) then
               Alarm(4);
               Order_Drift;
             else
@@ -99,10 +106,10 @@ task body Collision is
           end if;
         else
           -- 5c
-          if(T_Col < Ada.Real_Time_Seconds(10)) then
+          if(T_Col < Ada.Real_Time.Seconds(10)) then
             Alarm(4);
           end if;
-          if(T_Col < Ada.Real_Time_Seconds(5)) then
+          if(T_Col < Ada.Real_Time.Seconds(5)) then
             Order_Drift;
           end if;
         end if;

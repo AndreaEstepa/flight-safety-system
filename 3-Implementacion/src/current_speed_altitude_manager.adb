@@ -1,3 +1,5 @@
+with display_manager; use display_manager;
+
 package body current_speed_altitude_manager is
    task body Altitude is
       Current_A: Altitude_Samples_Type := 8000;
