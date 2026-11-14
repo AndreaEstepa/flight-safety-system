@@ -1,4 +1,0 @@
-object "Position-Altitude Controller" as ControllerPositionAltitude <<Block>>
-object "Speed Controller" as ControllerSpeed <<Block>>
-object "Collision Controller" as ControllerCollision <<Block>>
-object "Display Controller" as ControllerDisplay <<Block>>

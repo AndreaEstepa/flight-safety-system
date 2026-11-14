@@ -1,4 +1,0 @@
-!include_once controllers/position-altitude.puml
-!include_once controllers/speed.puml
-!include_once controllers/collision.puml
-!include_once controllers/display.puml

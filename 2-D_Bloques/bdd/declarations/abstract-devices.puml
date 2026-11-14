@@ -1,2 +1,0 @@
-object "Actuator" as ActuatorBase <<Block>>
-object "Sensor" as SensorBase <<Block>>

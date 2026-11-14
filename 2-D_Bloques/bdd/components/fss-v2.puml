@@ -1,4 +1,0 @@
-component "fss_v2" as ComponentFSSv2 {
-    object "Devices" as DevicesIF <<Block>>
-    object "Interrupt Handler" as InterruptHandler <<Block>>
-}

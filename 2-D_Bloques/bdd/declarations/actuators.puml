@@ -1,5 +1,0 @@
-object "Alarm" as ActuatorAlarm <<Block>>
-object "Lights" as ActuatorLights <<Block>>
-object "Pitch and Roll" as ActuatorPitchRoll <<Block>>
-object "Engine Speed" as ActuatorEngineSpeed <<Block>>
-object "Display" as ActuatorDisplay <<Block>>
