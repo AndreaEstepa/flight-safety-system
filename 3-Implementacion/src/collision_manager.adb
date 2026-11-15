@@ -49,7 +49,7 @@ package body collision_manager is
      begin
         Saved_Roll := 45;
         Is_Emergency_Active := True;
-        End_Maneuver_Time := Ada.Real_Time.Clock + Ada.Real_Time.Seconds(3);
+        End_Maneuver_Time := Ada.Real_Time.Clock + Ada.Real_Time.Milliseconds(3000);
       end Set_Drift;
      procedure Get_Drift (Evasion_Mode : out Boolean; Final_Roll : out Roll_Samples_Type) is
      begin
@@ -97,8 +97,8 @@ task body Collision is
         T_Col := Time_To_Collission(Current_S, Current_D);
         if ((Current_L < 500) or  Read_PilotPresence /= 1) then
           -- 5e
-          if(T_Col < Ada.Real_Time.Seconds(15)) then
-            if(T_Col < Ada.Real_Time.Seconds(10)) then
+          if(T_Col < Ada.Real_Time.Milliseconds(15000)) then
+            if(T_Col < Ada.Real_Time.Milliseconds(10000)) then
               Alarm(4);
               Order_Drift;
             else
@@ -107,10 +107,10 @@ task body Collision is
           end if;
         else
           -- 5c
-          if(T_Col < Ada.Real_Time.Seconds(10)) then
+          if(T_Col < Ada.Real_Time.Milliseconds(10000)) then
             Alarm(4);
           end if;
-          if(T_Col < Ada.Real_Time.Seconds(5)) then
+          if(T_Col < Ada.Real_Time.Milliseconds(5000)) then
             Order_Drift;
           end if;
         end if;
