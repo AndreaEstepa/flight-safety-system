@@ -87,6 +87,7 @@ task body Collision is
   begin
     Siguiente_instance := Big_Bang + Intervalo;
     loop
+      Activation := Clock;
       Console_Protector.Log_Start ("Collision");
       Read_Distance(Current_D);
       Read_Light_Intensity(Current_L);

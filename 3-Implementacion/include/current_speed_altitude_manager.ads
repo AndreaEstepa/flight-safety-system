@@ -6,6 +6,6 @@ with devicesFSS_V1; use devicesFSS_V1;
 
 package current_speed_altitude_manager is
    task Altitude is
-      pragma Priority(5);
+      pragma Priority(9);
    end altitude;
 end current_speed_altitude_manager;

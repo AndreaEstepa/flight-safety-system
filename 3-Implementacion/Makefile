@@ -56,14 +56,18 @@ test: $(TEST_OUTPUTS)
 $(OBJ_DIR) $(TEST_DIR) $(DIST_DIR):
 	$(Q)mkdir -p "$@"
 
-$(DIST_DIR)/%: FORCE | $(OBJ_DIR) $(DIST_DIR)
+# GNAT only reads gnat.adc from the directory it compiles in (OBJ_DIR), so copy it there.
+$(OBJ_DIR)/gnat.adc: $(GNAT_ADC) | $(OBJ_DIR)
+	$(Q)cp "$<" "$@"
+
+$(DIST_DIR)/%: FORCE $(OBJ_DIR)/gnat.adc | $(OBJ_DIR) $(DIST_DIR)
 	$(Q)cd "$(OBJ_DIR)" && $(GNATMAKE) $(GNAT_QUIET_FLAG) $(GNAT_SOURCE_FLAGS) -o "$@" "$*" \
 		-cargs $(GF) -bargs $(BF) -largs $(LF) \
 		-Xlinker -Map -Xlinker "$(OBJ_DIR)/$*.map"
 	$(Q)$(NM) "$@" > "$(OBJ_DIR)/$*.nm"
 	$(Q)$(SIZE) "$@"
 
-$(TEST_DIR)/%: FORCE | $(OBJ_DIR) $(TEST_DIR)
+$(TEST_DIR)/%: FORCE $(OBJ_DIR)/gnat.adc | $(OBJ_DIR) $(TEST_DIR)
 	$(Q)cd "$(OBJ_DIR)" && $(GNATMAKE) $(GNAT_QUIET_FLAG) $(GNAT_SOURCE_FLAGS) -o "$@" "$*" \
 		-cargs $(GF) -bargs $(BF) -largs $(LF) \
 		-Xlinker -Map -Xlinker "$(OBJ_DIR)/$*.map"
