@@ -28,6 +28,9 @@ with display_manager; use display_manager;
 with pitch_roll_command;
 with speed;
 
+with Ada.Interrupts.Names;
+with Button_Interrupt; use Button_Interrupt;
+
 package body fss is
     procedure Background is
     begin
