@@ -19,6 +19,6 @@ package display_manager is
     end Console_Protector;
 
     task display_task is
-      pragma Priority (4);
+      pragma Priority (2);
     end display_task;
 end display_manager;

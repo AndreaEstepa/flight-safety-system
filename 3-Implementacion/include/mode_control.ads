@@ -22,7 +22,7 @@ package mode_control is
 
    
    task Mode is
-      pragma Priority (10);
+      pragma Priority (4);
    end Mode;
 
 end mode_control;
