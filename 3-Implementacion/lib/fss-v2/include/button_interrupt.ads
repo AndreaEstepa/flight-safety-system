@@ -3,7 +3,7 @@
 with Ada.Real_Time; use Ada.Real_Time;
 with System; use System;
 
-package Button_interrupt is
+package button_interrupt is
 
     ---------------------------------------------------------------------
     ------ declaracion de procedimientos de acceso a DISPOSITIVOS E/S  --
@@ -33,7 +33,7 @@ package Button_interrupt is
    end Interrupt;
 
 
-end Button_interrupt;
+end button_interrupt;
 
 
 
