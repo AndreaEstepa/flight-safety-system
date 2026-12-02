@@ -45,9 +45,9 @@ package body mode_control is
             Current_M := devicesFSS_V1.Read_PilotButton;
             Button_Controller.Set_Mode(Current_M);
             if(Current_M = 1) then
-               Print_Alert("Modo manual activado"); ----MANUAL = 1
+               Console_Protector.Print_Alert("Modo manual activado"); ----MANUAL = 1
             else 
-               Print_Alert("Modo automatico activado"); ----AUTOMATICO = 0
+               Console_Protector.Print_Alert("Modo automatico activado"); ----AUTOMATICO = 0
             end if;
 
           end loop;
