@@ -1,9 +1,11 @@
 with display_manager; use display_manager;
 with collision_manager; use collision_manager;
+with mode_control; 
 
 package body speed is
    task body Control_Velocidad_Task is
       Current_S: Speed_Samples_Type := 0;
+      Current_M : PilotButton_Samples_Type;
       Base_Speed: Speed_Samples_type := 0;
       Calculated_S: Speed_Samples_type := 0;
       Current_Pw: Power_Samples_Type := 0;
@@ -14,6 +16,7 @@ package body speed is
         loop
           Console_Protector.Log_Start ("Control_Velocidad");
           Read_Power (Current_Pw);
+          Current_M := mode_control.Button_controller.Read_Mode;
           Base_Speed := Speed_Samples_type (float (Current_Pw) * 1.2);
           Flight_Command.Maneuver_To_Speed(Base_Speed, Calculated_S);
           -- 4c 4d
@@ -26,7 +29,9 @@ package body speed is
           else
                Light_2 (Off);
           end if;
-          Set_Speed (Calculated_S);
+          if(Current_M = 0) then
+            Set_Speed (Calculated_S);
+          end if;
           Console_Protector.Log_Finish ("Control_Velocidad");
           delay until (Siguiente_instance);
           Siguiente_instance := Siguiente_instance + Intervalo;

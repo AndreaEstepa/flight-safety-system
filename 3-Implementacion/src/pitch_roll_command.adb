@@ -1,5 +1,6 @@
 with display_manager; use display_manager;
 with collision_manager; use collision_manager;
+with mode_control; 
 
 package body pitch_roll_command is
     task body Pitch_Roll is
@@ -11,6 +12,7 @@ package body pitch_roll_command is
       Emergency_Roll : Roll_Samples_Type;
       Emergency_Mode : Boolean := False;
       Current_A: Altitude_Samples_Type := 8000;
+      Current_M : PilotButton_Samples_Type;
       Siguiente_instance : Time;
       Intervalo : Time_Span := Milliseconds(200);
       Emergency_Interval : Time_Span := Milliseconds(3000);
@@ -20,6 +22,7 @@ package body pitch_roll_command is
             Console_Protector.Log_Start ("Pitch_Roll");
             Read_Joystick (Current_J);
             Current_A := Read_Altitude;
+            Current_M := mode_control.Button_controller.Read_Mode;
             if ((Current_J(x) < -3) or (Current_J(x) > 3)) then
               Target_Pitch := Pitch_Samples_Type (Current_J(x));
             else
@@ -60,8 +63,12 @@ package body pitch_roll_command is
             if(Emergency_Mode = True) then
                Target_Roll := Emergency_Roll;
              end if;
-            Set_Aircraft_Pitch (Target_Pitch);
-            Set_Aircraft_Roll (Target_Roll);
+             
+            if(Current_M = 0) then
+               Set_Aircraft_Pitch (Target_Pitch);
+               Set_Aircraft_Roll (Target_Roll);
+            end if;
+            
             Aircraft_Pitch := Read_Pitch;
             Aircraft_Roll := Read_Roll;
             if(Aircraft_Roll > 35) then
