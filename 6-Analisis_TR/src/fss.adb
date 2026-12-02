@@ -27,6 +27,10 @@ with current_speed_altitude_manager;
 with display_manager; use display_manager;
 with pitch_roll_command;
 with speed;
+with mode_control;
+
+with Ada.Interrupts.Names;
+with button_interrupt; use button_interrupt;
 
 package body fss is
     procedure Background is
