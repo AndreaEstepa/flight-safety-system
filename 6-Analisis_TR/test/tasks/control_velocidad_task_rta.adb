@@ -1,22 +1,24 @@
+with Ada.Real_Time;
+with System;
 with Kernel.Serial_Output;
 
-with Mode_Control;
+with Speed;
 
-procedure Mode_RTA is
+procedure Control_Velocidad_Task_RTA is
     pragma Priority(System.Priority'First);
     Init_Time: Duration;
     End_Time: Duration;
     Difference: Duration;
     Task_Duration: Float;
 begin
-    Init_Time := Clock;
+    Init_Time := Ada.Real_Time.Clock;
 
-    Mode_Control.Mode;
+    Speed.Control_Velocidad_Task
 
-    End_Time := Clock;
+    End_Time := Ada.Real_Time.Clock;
     Difference := End_Time - Init_Time;
 
     Task_Duration := Float (Difference);
 
     Kernel.Serial_Output.Put (Task_Duration);
-end Mode_RTA;
+end Control_Velocidad_Task_RTA;
