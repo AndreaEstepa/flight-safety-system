@@ -50,6 +50,7 @@ TEST_OUTPUTS := $(addprefix $(TEST_DIR)/,$(notdir $(basename $(TEST_MAINS))))
 
 .NOTPARALLEL:
 all: $(APP_OUTPUT) $(TEST_OUTPUTS)
+	$(Q)find $(BUILD_DIR)/dist/ -type f -exec cp -t $(ROOT) {} +
 
 test: $(TEST_OUTPUTS)
 
