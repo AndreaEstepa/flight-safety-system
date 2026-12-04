@@ -15,22 +15,28 @@ with Mode_Procedure;
 with Pitch_Roll_Procedure;
 
 procedure Meassure_Rtas is
-   pragma Priority (System.Priority'First);
-   Init_Time: Ada.Real_Time.Time;
-   End_Time: Ada.Real_Time.Time;
-   Time_Difference: Ada.Real_Time.Time_Span;
-   Task_Duration: Standard.Duration;
-   Task_Time: Float;
+   procedure Meassure_Single_Rta (Rta : access procedure) is
+      pragma Priority (System.Priority'First);
+      Init_Time : Ada.Real_Time.Time;
+      End_Time : Ada.Real_Time.Time;
+      Time_Difference : Ada.Real_Time.Time_Span;
+      Task_Duration : Standard.Duration;
+      Task_Time : Float;
+   begin
+      Init_Time := Ada.Real_Time.Clock;
+      Rta;
+      End_Time := Ada.Real_Time.Clock;
+      Time_Difference := End_Time - Init_Time;
+      Task_Duration := Ada.Real_Time.To_Duration (Time_Difference);
+      Task_Time := Float (Task_Duration);
+      Kernel.Serial_Output.Put (Task_Time);
+   end Meassure_Single_Rta;
 begin
-   Init_Time := Ada.Real_Time.Clock;
-
-   Pitch_Roll_Command.Pitch_Roll;
-
-   End_Time := Ada.Real_Time.Clock;
-   Time_Difference := End_Time - Init_Time;
-
-   Task_Duration := Ada.Real_Time.To_Duration (Time_Difference);
-   Task_Time := Float (Task_Duration);
-
-   Kernel.Serial_Output.Put (Task_Time);
-end Pitch_Roll_RTA;
+   Meassure_Single_Rta (Altitude_Procedure);
+   Meassure_Single_Rta (Collision_Procedure);
+   Meassure_Single_Rta (Control_Velocidad_Task_Procedure);
+   Meassure_Single_Rta (Display_Task_Procedure);
+   Meassure_Single_Rta (Interrupt_Procedure);
+   Meassure_Single_Rta (Mode_Procedure);
+   Meassure_Single_Rta (Pitch_Roll_Procedure);
+end Meassure_Rtas;
