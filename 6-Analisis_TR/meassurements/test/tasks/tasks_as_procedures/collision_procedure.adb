@@ -48,4 +48,4 @@ begin
       end if;
    end if;
    Console_Protector.Log_Finish ("Collision");
-end Collision;
+end Collision_Procedure;
