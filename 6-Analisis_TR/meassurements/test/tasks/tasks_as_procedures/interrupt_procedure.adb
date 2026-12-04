@@ -1,6 +1,4 @@
-task body Interrupt is
-   Next_Time : Ada.Real_Time.Time := Big_Bang;
-
+procedure Interrupt_Procedure is
    Tamanio_Tabla_Retardos : constant Integer := 10;
    type Indice_Retardos is mod Tamanio_Tabla_Retardos;
    type Tabla_Retardos is array (Indice_Retardos) of Ada.Real_Time.Time_Span;
@@ -8,13 +6,6 @@ task body Interrupt is
                                             Interr_6, Interr_7, Interr_8, Interr_9, Interr_10);
    j : Indice_Retardos := Indice_Retardos'First;
 begin
-   loop
-      Next_Time := Next_Time + PeriodoInterrupcion (j);
-      delay until Next_Time;
-      Force_External_Interrupt_2;
-      j := j + 1;
-
-      --Hora_Actual (Big_Bang);
-      --Put ("=====> Interrupcion Externa 2 ");
-   end loop;
-end Interrupt;
+   Force_External_Interrupt_2;
+   j := j + 1;
+end Interrupt_Procedure;
