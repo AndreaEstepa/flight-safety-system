@@ -15,4 +15,4 @@ begin
    Roll_N := Read_Roll;
    Console_Protector.Update_Display (Pitch_N, Roll_N, Current_A, Current_S, Current_Pw, Current_J);
    Console_Protector.Log_Finish ("Display_Monitor");
-end Display_Task_procedure;
+end Display_Task_Procedure;
