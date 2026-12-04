@@ -9,5 +9,4 @@ begin
       Light_1 (Off);
    end if;
    Console_Protector.Log_Finish ("Altitude");
-end loop;
 end Altitude;
