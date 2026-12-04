@@ -1,0 +1,8 @@
+We do not own the RTA programme, rta.exe. I (Alberto) tried to identify its
+author so I could give them proper credit, but was unable to do so.
+
+Our teacher, whose name is withheld for privacy, provided the programme to our
+group, and we included a copy here for convenience. Our teacher told me that
+the programme was released as open-source software. However, I have not been
+able to verify this or find information about its licence. Please keep this
+uncertainty in mind before redistributing this code or the included programme.
