@@ -14,12 +14,12 @@ package mode_control is
       procedure Interruption;
       pragma Attach_Handler (Interruption, External_Interrupt_2);
 
-      entry Esperar_Evento;
+      entry Waiting_Event;
       procedure Set_Mode (New_Mode : in PilotButton_Samples_Type);
       function Read_Mode return PilotButton_Samples_Type;
 
    private
-      Llamada_Pendiente : Boolean := False; 
+      Pending_Call : Boolean := False; 
       Operation_Mode    : PilotButton_Samples_Type := 0; -- Arranca en automático (0)
    end Button_controller;
 
