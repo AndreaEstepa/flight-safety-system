@@ -21,7 +21,7 @@ procedure Meassure_Rtas is
    Task_Time : Float;
 begin
    Init_Time := Ada.Real_Time.Clock;
-    Altitude_Procedure_Package.Altitude_Procedure;
+   Altitude_Procedure_Package.Altitude_Procedure;
    End_Time := Ada.Real_Time.Clock;
    Time_Difference := End_Time - Init_Time;
    Task_Duration := Ada.Real_Time.To_Duration (Time_Difference);
@@ -29,7 +29,7 @@ begin
    Ada.Text_IO.Put_Line (Float'Image (Task_Time));
 
    Init_Time := Ada.Real_Time.Clock;
-    Collision_Procedure_Package.Collision_Procedure;
+   Collision_Procedure_Package.Collision_Procedure;
    End_Time := Ada.Real_Time.Clock;
    Time_Difference := End_Time - Init_Time;
    Task_Duration := Ada.Real_Time.To_Duration (Time_Difference);
@@ -37,7 +37,7 @@ begin
    Ada.Text_IO.Put_Line (Float'Image (Task_Time));
 
    Init_Time := Ada.Real_Time.Clock;
-    Control_Velocidad_Task_Procedure_Package.Control_Velocidad_Task_Procedure;
+   Control_Velocidad_Task_Procedure_Package.Control_Velocidad_Task_Procedure;
    End_Time := Ada.Real_Time.Clock;
    Time_Difference := End_Time - Init_Time;
    Task_Duration := Ada.Real_Time.To_Duration (Time_Difference);
@@ -45,7 +45,7 @@ begin
    Ada.Text_IO.Put_Line (Float'Image (Task_Time));
 
    Init_Time := Ada.Real_Time.Clock;
-    Display_Task_Procedure_Package.Display_Task_Procedure;
+   Display_Task_Procedure_Package.Display_Task_Procedure;
    End_Time := Ada.Real_Time.Clock;
    Time_Difference := End_Time - Init_Time;
    Task_Duration := Ada.Real_Time.To_Duration (Time_Difference);
@@ -53,7 +53,7 @@ begin
    Ada.Text_IO.Put_Line (Float'Image (Task_Time));
 
    Init_Time := Ada.Real_Time.Clock;
-    Interrupt_Procedure_Package.Interrupt_Procedure;
+   Interrupt_Procedure_Package.Interrupt_Procedure;
    End_Time := Ada.Real_Time.Clock;
    Time_Difference := End_Time - Init_Time;
    Task_Duration := Ada.Real_Time.To_Duration (Time_Difference);
@@ -61,7 +61,7 @@ begin
    Ada.Text_IO.Put_Line (Float'Image (Task_Time));
 
    Init_Time := Ada.Real_Time.Clock;
-    Mode_Procedure_Package.Mode_Procedure;
+   Mode_Procedure_Package.Mode_Procedure;
    End_Time := Ada.Real_Time.Clock;
    Time_Difference := End_Time - Init_Time;
    Task_Duration := Ada.Real_Time.To_Duration (Time_Difference);
@@ -69,7 +69,7 @@ begin
    Ada.Text_IO.Put_Line (Float'Image (Task_Time));
 
    Init_Time := Ada.Real_Time.Clock;
-    Pitch_Roll_Procedure_Package.Pitch_Roll_Procedure;
+   Pitch_Roll_Procedure_Package.Pitch_Roll_Procedure;
    End_Time := Ada.Real_Time.Clock;
    Time_Difference := End_Time - Init_Time;
    Task_Duration := Ada.Real_Time.To_Duration (Time_Difference);
