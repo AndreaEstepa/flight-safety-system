@@ -1,13 +1,19 @@
+with DevicesFss_V1;
+use DevicesFss_V1;
+
+with Display_Manager;
+with Mode_Control;
+
 procedure Mode_Procedure is
-   Current_M : PilotButton_Samples_Type;
+   Current_M : DevicesFss_V1.PilotButton_Samples_Type;
 begin
-   Button_Controller.Esperar_Evento;
-   Current_M := Button_controller.Read_Mode;
+   Mode_Control.Button_Controller.Esperar_Evento;
+   Current_M := Mode_Control.Button_controller.Read_Mode;
    if (Current_M = 1) then
-      Button_controller.Set_Mode (0);
-      Console_Protector.Print_Alert ("Modo automatico activado");
+      Mode_Control.Button_controller.Set_Mode (0);
+      Display_Manager.Console_Protector.Print_Alert ("Modo automatico activado");
    else
-      Button_controller.Set_Mode (1);
-      Console_Protector.Print_Alert ("Modo manual activado");
+      Mode_Control.Button_controller.Set_Mode (1);
+      Display_Manager.Console_Protector.Print_Alert ("Modo manual activado");
    end if;
 end Mode_Procedure;
