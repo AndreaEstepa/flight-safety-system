@@ -2,7 +2,7 @@ with Ada.Real_Time;
 use Ada.Real_Time;
 
 with DevicesFss_V1;
-use  DevicesFss_V1;
+use DevicesFss_V1;
 
 with Collision_Manager;
 with Display_Manager;
