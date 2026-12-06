@@ -1,27 +1,37 @@
+with Ada.Real_Time;
+use Ada.Real_Time;
+
+with DevicesFss_V1;
+use DevicesFss_V1;
+
+with Collision_Manager;
+with Display_Manager;
+with Mode_Control;
+
 procedure Control_Velocidad_Task_Procedure is
-   Current_S : Speed_Samples_Type := 0;
-   Current_M : PilotButton_Samples_Type;
-   Base_Speed : Speed_Samples_type := 0;
-   Calculated_S : Speed_Samples_type := 0;
-   Current_Pw : Power_Samples_Type := 0;
+   Current_S : DevicesFss_V1.Speed_Samples_Type := 0;
+   Current_M : DevicesFss_V1.PilotButton_Samples_Type;
+   Base_Speed : DevicesFss_V1.Speed_Samples_type := 0;
+   Calculated_S : DevicesFss_V1.Speed_Samples_type := 0;
+   Current_Pw : DevicesFss_V1.Power_Samples_Type := 0;
 begin
-   Console_Protector.Log_Start ("Control_Velocidad");
-   Read_Power (Current_Pw);
-   Current_M := mode_control.Button_controller.Read_Mode;
-   Base_Speed := Speed_Samples_type (float (Current_Pw) * 1.2);
-   Flight_Command.Maneuver_To_Speed (Base_Speed, Calculated_S);
+   Display_Manager.Console_Protector.Log_Start ("Control_Velocidad");
+   DevicesFss_V1.Read_Power (Current_Pw);
+   Current_M := Mode_Control.Button_controller.Read_Mode;
+   Base_Speed := DevicesFss_V1.Speed_Samples_type (float (Current_Pw) * 1.2);
+   Collision_Manager.Flight_Command.Maneuver_To_Speed (Base_Speed, Calculated_S);
    -- 4c 4d
    if (Calculated_S >= 1000) then
       Calculated_S := 1000;
-      Light_2 (On);
+      DevicesFss_V1.Light_2 (On);
    elsif Calculated_S <= 300 then
       Calculated_S := 300;
-      Light_2 (On);
+      DevicesFss_V1.Light_2 (On);
    else
-      Light_2 (Off);
+      DevicesFss_V1.Light_2 (Off);
    end if;
    if (Current_M = 0) then
-      Set_Speed (Calculated_S);
+      DevicesFss_V1.Set_Speed (Calculated_S);
    end if;
-   Console_Protector.Log_Finish ("Control_Velocidad");
+   Display_Manager.Console_Protector.Log_Finish ("Control_Velocidad");
 end Control_Velocidad_Task_Procedure;
