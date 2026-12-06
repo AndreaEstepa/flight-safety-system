@@ -27,7 +27,7 @@ SOURCE_DIRS := $(shell find $(SOURCE_DIRS_ABSPATHS) -type d \
                 -exec realpath {} + \
                 2>/dev/null)
 
-TEST_MAINS ?= $(basename $(notdir $(wildcard $(TEST_SOURCE_DIR)/*.adb)))
+TEST_MAINS ?= $(patsubst $(TEST_SOURCE_DIR)/%,%,$(basename $(shell find $(TEST_SOURCE_DIR) -type f -name '*.adb' -print 2>/dev/null)))
 
 GNATMAKE := sparc-ork-gnatmake
 NM       := sparc-ork-nm
@@ -43,7 +43,7 @@ GNAT_QUIET_FLAG := $(if $(VERBOSE),,-q)
 GNAT_SOURCE_FLAGS := $(addprefix -aI,$(SOURCE_DIRS)) -aO$(OBJ_DIR) -I-
 
 APP_OUTPUT   := $(DIST_DIR)/$(notdir $(basename $(APP_NAME)))
-TEST_OUTPUTS := $(addprefix $(TEST_BUILD_DIR)/,$(notdir $(TEST_MAINS)))
+TEST_OUTPUTS := $(addprefix $(TEST_BUILD_DIR)/,$(TEST_MAINS))
 
 .PHONY: all test clean FORCE
 
@@ -67,11 +67,12 @@ $(DIST_DIR)/%: FORCE $(OBJ_DIR)/gnat.adc | $(OBJ_DIR) $(DIST_DIR)
 	$(Q)$(NM) "$@" > "$(OBJ_DIR)/$*.nm"
 	$(Q)$(SIZE) "$@"
 
-$(TEST_BUILD_DIR)/%: FORCE $(OBJ_DIR)/gnat.adc | $(OBJ_DIR) $(TEST_BUILD_DIR)
-	$(Q)cd "$(OBJ_DIR)" && $(GNATMAKE) $(GNAT_QUIET_FLAG) $(GNAT_SOURCE_FLAGS) -o "$@" "$*" \
+$(TEST_BUILD_DIR)/%: FORCE $(OBJ_DIR)/gnat.adc | $(OBJ_DIR)
+	$(Q)mkdir -p "$(dir $@)"
+	$(Q)cd "$(OBJ_DIR)" && $(GNATMAKE) $(GNAT_QUIET_FLAG) $(GNAT_SOURCE_FLAGS) -o "$@" "$(notdir $*)" \
 		-cargs $(GF) -bargs $(BF) -largs $(LF) \
-		-Xlinker -Map -Xlinker "$(OBJ_DIR)/$*.map"
-	$(Q)$(NM) "$@" > "$(OBJ_DIR)/$*.nm"
+		-Xlinker -Map -Xlinker "$(OBJ_DIR)/$(notdir $*).map"
+	$(Q)$(NM) "$@" > "$(OBJ_DIR)/$(notdir $*).nm"
 	$(Q)$(SIZE) "$@"
 
 clean: FORCE
