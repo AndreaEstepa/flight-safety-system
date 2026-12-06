@@ -14,7 +14,8 @@ APP_NAME := main
 BUILD_DIR            := $(ROOT)/build
 GNAT_ADC             := $(ROOT)/gnat.adc
 SOURCE_DIRS_RELPATHS := lib include src test
-TEST_DIR             := $(ROOT)/test
+TEST_SOURCE_DIR      := $(ROOT)/test
+TEST_BUILD_DIR       := $(BUILD_DIR)/test
 
 SOURCE_DIRS_ABSPATHS := $(addprefix $(ROOT)/,$(SOURCE_DIRS_RELPATHS))
 
@@ -26,7 +27,7 @@ SOURCE_DIRS := $(shell find $(SOURCE_DIRS_ABSPATHS) -type d \
                 -exec realpath {} + \
                 2>/dev/null)
 
-TEST_MAINS := $(basename $(shell find $(TEST_DIR) -type f -name '*.adb' 2>/dev/null))
+TEST_MAINS ?= $(basename $(notdir $(wildcard $(TEST_SOURCE_DIR)/*.adb)))
 
 GNATMAKE := sparc-ork-gnatmake
 NM       := sparc-ork-nm
@@ -38,13 +39,11 @@ LF := -k -specs ork_specs -mcpu=cypress
 
 DIST_DIR := $(BUILD_DIR)/dist
 OBJ_DIR  := $(BUILD_DIR)/obj
-TEST_DIR := $(BUILD_DIR)/test
-
 GNAT_QUIET_FLAG := $(if $(VERBOSE),,-q)
 GNAT_SOURCE_FLAGS := $(addprefix -aI,$(SOURCE_DIRS)) -aO$(OBJ_DIR) -I-
 
 APP_OUTPUT   := $(DIST_DIR)/$(notdir $(basename $(APP_NAME)))
-TEST_OUTPUTS := $(addprefix $(TEST_DIR)/,$(notdir $(basename $(TEST_MAINS))))
+TEST_OUTPUTS := $(addprefix $(TEST_BUILD_DIR)/,$(notdir $(TEST_MAINS)))
 
 .PHONY: all test clean FORCE
 
@@ -54,7 +53,7 @@ all: $(APP_OUTPUT) $(TEST_OUTPUTS)
 
 test: $(TEST_OUTPUTS)
 
-$(OBJ_DIR) $(TEST_DIR) $(DIST_DIR):
+$(OBJ_DIR) $(TEST_BUILD_DIR) $(DIST_DIR):
 	$(Q)mkdir -p "$@"
 
 # GNAT only reads gnat.adc from the directory it compiles in (OBJ_DIR), so copy it there.
@@ -68,7 +67,7 @@ $(DIST_DIR)/%: FORCE $(OBJ_DIR)/gnat.adc | $(OBJ_DIR) $(DIST_DIR)
 	$(Q)$(NM) "$@" > "$(OBJ_DIR)/$*.nm"
 	$(Q)$(SIZE) "$@"
 
-$(TEST_DIR)/%: FORCE $(OBJ_DIR)/gnat.adc | $(OBJ_DIR) $(TEST_DIR)
+$(TEST_BUILD_DIR)/%: FORCE $(OBJ_DIR)/gnat.adc | $(OBJ_DIR) $(TEST_BUILD_DIR)
 	$(Q)cd "$(OBJ_DIR)" && $(GNATMAKE) $(GNAT_QUIET_FLAG) $(GNAT_SOURCE_FLAGS) -o "$@" "$*" \
 		-cargs $(GF) -bargs $(BF) -largs $(LF) \
 		-Xlinker -Map -Xlinker "$(OBJ_DIR)/$*.map"
