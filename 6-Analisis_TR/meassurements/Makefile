@@ -27,7 +27,7 @@ SOURCE_DIRS := $(shell find $(SOURCE_DIRS_ABSPATHS) -type d \
                 -exec realpath {} + \
                 2>/dev/null)
 
-TEST_MAINS ?= $(patsubst $(TEST_SOURCE_DIR)/%,%,$(basename $(shell find $(TEST_SOURCE_DIR) -type f -name '*.adb' -print 2>/dev/null)))
+TEST_MAINS ?= $(basename $(notdir $(wildcard $(TEST_SOURCE_DIR)/*.adb)))
 
 GNATMAKE := sparc-ork-gnatmake
 NM       := sparc-ork-nm
@@ -56,7 +56,6 @@ test: $(TEST_OUTPUTS)
 $(OBJ_DIR) $(TEST_BUILD_DIR) $(DIST_DIR):
 	$(Q)mkdir -p "$@"
 
-# GNAT only reads gnat.adc from the directory it compiles in (OBJ_DIR), so copy it there.
 $(OBJ_DIR)/gnat.adc: $(GNAT_ADC) | $(OBJ_DIR)
 	$(Q)cp "$<" "$@"
 
