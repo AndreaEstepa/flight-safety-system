@@ -1,78 +1,62 @@
 # Copyright (C) 2026 kareiku
-# This Makefile requires GNU make; other implementations may produce errors.
+# Requires GNU make and a GNAT-compatible compiler.
 
-# Set a value or use the -e option to enable the different verbosity levels.
-VERBOSE :=
-DEBUG :=
-
+VERBOSE ?=
+DEBUG ?=
 Q := $(if $(DEBUG),,@)
 
-ROOT := $(abspath .)
+ROOT ?= $(abspath .)
+BUILD_DIR ?= $(ROOT)/build
+GNAT_ADC ?= $(ROOT)/gnat.adc
 
-APP_NAME := main
+SOURCE_DIRS ?= lib include src test
+EXCLUDE_DIRS ?= $(BUILD_DIR) $(ROOT)/.git
+SOURCE_DIRS_ABS := $(foreach d,$(SOURCE_DIRS),$(if $(filter /%,$(d)),$(d),$(ROOT)/$(d)))
+EXCLUDE_DIRS_ABS := $(foreach d,$(EXCLUDE_DIRS),$(if $(filter /%,$(d)),$(d),$(ROOT)/$(d)))
 
-BUILD_DIR            := $(ROOT)/build
-GNAT_ADC             := $(ROOT)/gnat.adc
-SOURCE_DIRS_RELPATHS := lib include src test
-TEST_DIR             := $(ROOT)/test
+GNATMAKE ?= sparc-ork-gnatmake
+NM ?= sparc-ork-nm
+SIZE ?= sparc-ork-size
 
-SOURCE_DIRS_ABSPATHS := $(addprefix $(ROOT)/,$(SOURCE_DIRS_RELPATHS))
-
-SOURCE_DIRS := $(shell find $(SOURCE_DIRS_ABSPATHS) -type d \
-                ! -path '$(BUILD_DIR)' \
-                ! -path '$(BUILD_DIR)/*' \
-                ! -path '$(ROOT)/.git' \
-                ! -path '$(ROOT)/.git/*' \
-                -exec realpath {} + \
-                2>/dev/null)
-
-TEST_MAINS := $(basename $(shell find $(TEST_DIR) -type f -name '*.adb' 2>/dev/null))
-
-GNATMAKE := sparc-ork-gnatmake
-NM       := sparc-ork-nm
-SIZE     := sparc-ork-size
-
-BF :=
-GF := -g $(if $(VERBOSE),-gnatwa,)
-LF := -k -specs ork_specs -mcpu=cypress
-
-DIST_DIR := $(BUILD_DIR)/dist
-OBJ_DIR  := $(BUILD_DIR)/obj
-TEST_DIR := $(BUILD_DIR)/test
-
+GF ?= -g
+BF ?=
+LF ?= -k -specs ork_specs -mcpu=cypress
 GNAT_QUIET_FLAG := $(if $(VERBOSE),,-q)
-GNAT_SOURCE_FLAGS := $(addprefix -aI,$(SOURCE_DIRS)) -aO$(OBJ_DIR) -I-
 
-APP_OUTPUT   := $(DIST_DIR)/$(notdir $(basename $(APP_NAME)))
-TEST_OUTPUTS := $(addprefix $(TEST_DIR)/,$(notdir $(basename $(TEST_MAINS))))
+OBJ_DIR ?= $(BUILD_DIR)/obj
+BIN_DIR ?= $(BUILD_DIR)/bin
 
-.PHONY: all test clean FORCE
+SOURCE_DIRS_FOUND := $(shell find $(SOURCE_DIRS_ABS) -type d \
+	$(foreach d,$(EXCLUDE_DIRS_ABS),! -path '$(d)' ! -path '$(d)/*') \
+	-print 2>/dev/null)
+GNAT_SOURCE_FLAGS := $(addprefix -aI,$(SOURCE_DIRS_FOUND)) -aO$(OBJ_DIR) -I-
 
-.NOTPARALLEL:
-all: $(APP_OUTPUT) $(TEST_OUTPUTS)
+TEST_SOURCES ?= $(wildcard $(ROOT)/test/*.adb)
+EXECUTABLE_SOURCES := $(ROOT)/src/main.adb $(TEST_SOURCES)
+EXECUTABLES := $(foreach s,$(EXECUTABLE_SOURCES),$(BIN_DIR)/$(basename $(notdir $(s))))
 
-test: $(TEST_OUTPUTS)
+.PHONY: all test clean
+all: $(BIN_DIR)/main $(filter-out $(BIN_DIR)/main,$(EXECUTABLES))
 
-$(OBJ_DIR) $(TEST_DIR) $(DIST_DIR):
+test: $(filter-out $(BIN_DIR)/main,$(EXECUTABLES))
+
+$(OBJ_DIR) $(BIN_DIR):
 	$(Q)mkdir -p "$@"
 
-# GNAT only reads gnat.adc from the directory it compiles in (OBJ_DIR), so copy it there.
 $(OBJ_DIR)/gnat.adc: $(GNAT_ADC) | $(OBJ_DIR)
 	$(Q)cp "$<" "$@"
 
-$(DIST_DIR)/%: FORCE $(OBJ_DIR)/gnat.adc | $(OBJ_DIR) $(DIST_DIR)
-	$(Q)cd "$(OBJ_DIR)" && $(GNATMAKE) $(GNAT_QUIET_FLAG) $(GNAT_SOURCE_FLAGS) -o "$@" "$*" \
-		-cargs $(GF) -bargs $(BF) -largs $(LF) \
-		-Xlinker -Map -Xlinker "$(OBJ_DIR)/$*.map"
+$(BIN_DIR)/%: $(ROOT)/src/main.adb $(OBJ_DIR)/gnat.adc | $(OBJ_DIR) $(BIN_DIR)
+	$(Q)cd "$(OBJ_DIR)" && $(GNATMAKE) $(GNAT_QUIET_FLAG) $(GNAT_SOURCE_FLAGS) -o "$@" main \
+		-cargs $(GF) -bargs $(BF) -largs $(LF)
 	$(Q)$(NM) "$@" > "$(OBJ_DIR)/$*.nm"
 	$(Q)$(SIZE) "$@"
 
-$(TEST_DIR)/%: FORCE $(OBJ_DIR)/gnat.adc | $(OBJ_DIR) $(TEST_DIR)
+$(BIN_DIR)/%: $(ROOT)/test/%.adb $(OBJ_DIR)/gnat.adc | $(OBJ_DIR) $(BIN_DIR)
 	$(Q)cd "$(OBJ_DIR)" && $(GNATMAKE) $(GNAT_QUIET_FLAG) $(GNAT_SOURCE_FLAGS) -o "$@" "$*" \
-		-cargs $(GF) -bargs $(BF) -largs $(LF) \
-		-Xlinker -Map -Xlinker "$(OBJ_DIR)/$*.map"
+		-cargs $(GF) -bargs $(BF) -largs $(LF)
 	$(Q)$(NM) "$@" > "$(OBJ_DIR)/$*.nm"
 	$(Q)$(SIZE) "$@"
 
-clean: FORCE
+clean:
 	$(Q)rm -rf "$(BUILD_DIR)"
