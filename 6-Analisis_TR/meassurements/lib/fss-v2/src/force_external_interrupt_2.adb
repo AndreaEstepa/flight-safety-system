@@ -14,11 +14,11 @@ procedure Force_External_Interrupt_2 is
    --  and auxiliary objects are used to write the MEC registers
 
    Test_Control_Auxiliary : KPR.Test_Control_Register :=
-                            KPR.Test_Control;
+      KPR.Test_Control;
    Interrupt_Mask_Auxiliary : KPR.Interrupt_Mask_Register :=
-                              KPR.Interrupt_Mask;
+      KPR.Interrupt_Mask;
    Interrupt_Force_Auxiliary : KPR.Interrupt_Force_Register :=
-                               KPR.Interrupt_Force;
+      KPR.Interrupt_Force;
 
 begin
 

@@ -5,7 +5,7 @@ with Tools; use Tools;
 with devicesFSS_V1; use devicesFSS_V1;
 
 package pitch_roll_command is
-    task Pitch_Roll is
-      pragma Priority(10);
-    end Pitch_Roll;
+   task Pitch_Roll is
+      pragma Priority (10);
+   end Pitch_Roll;
 end pitch_roll_command;
