@@ -1,3 +1,0 @@
-package Control_Velocidad_Task_Procedure_Package is
-   procedure Control_Velocidad_Task_Procedure;
-end Control_Velocidad_Task_Procedure_Package;

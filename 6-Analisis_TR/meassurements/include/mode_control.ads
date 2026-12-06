@@ -4,12 +4,11 @@ with Ada.Interrupts; use Ada.Interrupts;
 with Ada.Interrupts.Names; use Ada.Interrupts.Names;
 with Tools; use Tools;
 with devicesFSS_V1; use devicesFSS_V1;
-with button_interrupt;
 
 package mode_control is
 
    protected Button_controller is
-      pragma Priority (button_interrupt.Priority_Of_External_Interrupts_2);
+      pragma Priority (System.Interrupt_Priority'First + 9);
 
       procedure Interruption;
       pragma Attach_Handler (Interruption, External_Interrupt_2);
@@ -23,8 +22,5 @@ package mode_control is
       Operation_Mode : PilotButton_Samples_Type := 0;  -- Arranca en automático (0)
    end Button_controller;
 
-   task Mode is
-      pragma Priority (4);
-   end Mode;
-
+   procedure Handle_Mode_Event;
 end mode_control;
