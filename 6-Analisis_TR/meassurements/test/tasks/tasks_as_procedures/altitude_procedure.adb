@@ -1,12 +1,17 @@
+with DevicesFss_V1;
+use DevicesFss_V1;
+
+with Display_Manager;
+
 procedure Altitude_Procedure is
-   Current_A : Altitude_Samples_Type := 8000;
+   Current_A : DevicesFss_V1.Altitude_Samples_Type := 8000;
 begin
-   Console_Protector.Log_Start ("Altitude");
-   Current_A := Read_Altitude;
+   Display_Manager.Console_Protector.Log_Start ("Altitude");
+   Current_A := DevicesFss_V1.Read_Altitude;
    if ((Current_A > 9500) or (Current_A < 2500)) then
       Light_1 (On);
    else
       Light_1 (Off);
    end if;
-   Console_Protector.Log_Finish ("Altitude");
+   Display_Manager.Console_Protector.Log_Finish ("Altitude");
 end Altitude_Procedure;
