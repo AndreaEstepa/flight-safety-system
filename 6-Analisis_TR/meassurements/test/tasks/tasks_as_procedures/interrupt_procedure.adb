@@ -1,9 +1,24 @@
+with Ada.Real_Time;
+
+with Button_Interrupt;
+with Force_External_Interrupt_2;
+
 procedure Interrupt_Procedure is
    Tamanio_Tabla_Retardos : constant Integer := 10;
    type Indice_Retardos is mod Tamanio_Tabla_Retardos;
    type Tabla_Retardos is array (Indice_Retardos) of Ada.Real_Time.Time_Span;
-   periodoInterrupcion : Tabla_Retardos := (Interr_1, Interr_2, Interr_3, Interr_4, Interr_5,
-                                            Interr_6, Interr_7, Interr_8, Interr_9, Interr_10);
+   periodoInterrupcion : Tabla_Retardos := (
+      Button_Interrupt.Interr_1,
+      Button_Interrupt.Interr_2,
+      Button_Interrupt.Interr_3,
+      Button_Interrupt.Interr_4,
+      Button_Interrupt.Interr_5,
+    Button_Interrupt.Interr_6,
+    Button_Interrupt.Interr_7,
+    Button_Interrupt.Interr_8,
+    Button_Interrupt.Interr_9,
+    Button_Interrupt.Interr_10
+    );
    j : Indice_Retardos := Indice_Retardos'First;
 begin
    Force_External_Interrupt_2;
