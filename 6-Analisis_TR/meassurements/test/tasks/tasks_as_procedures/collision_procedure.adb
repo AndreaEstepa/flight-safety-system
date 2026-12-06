@@ -37,7 +37,7 @@ begin
          -- 5e
          if (T_Col < Ada.Real_Time.Milliseconds (15000)) then
             if (T_Col < Ada.Real_Time.Milliseconds (10000)) then
-               Alarm (4);
+               DevicesFss_V1.Alarm (4);
                if (Current_M = 0) then
                   Order_Drift;
                end if;
