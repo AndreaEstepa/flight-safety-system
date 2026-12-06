@@ -1,7 +1,7 @@
 with Ada.Real_Time;
 use type Ada.Real_Time.Time;
 
-with Ada.Text_IO;
+with Kernel.Serial_Output;
 with System;
 
 with Altitude_Procedure_Package;
@@ -26,7 +26,8 @@ begin
    Time_Difference := End_Time - Init_Time;
    Task_Duration := Ada.Real_Time.To_Duration (Time_Difference);
    Task_Time := Float (Task_Duration);
-   Ada.Text_IO.Put_Line (Float'Image (Task_Time));
+   Kernel.Serial_Output.Put ("[RTA] Altitude: ");
+   Kernel.Serial_Output.Put_Line (Float'Image (Task_Time));
 
    Init_Time := Ada.Real_Time.Clock;
    Collision_Procedure_Package.Collision_Procedure;
@@ -34,7 +35,8 @@ begin
    Time_Difference := End_Time - Init_Time;
    Task_Duration := Ada.Real_Time.To_Duration (Time_Difference);
    Task_Time := Float (Task_Duration);
-   Ada.Text_IO.Put_Line (Float'Image (Task_Time));
+   Kernel.Serial_Output.Put ("[RTA] Collision: ");
+   Kernel.Serial_Output.Put_Line (Float'Image (Task_Time));
 
    Init_Time := Ada.Real_Time.Clock;
    Control_Velocidad_Task_Procedure_Package.Control_Velocidad_Task_Procedure;
@@ -42,7 +44,8 @@ begin
    Time_Difference := End_Time - Init_Time;
    Task_Duration := Ada.Real_Time.To_Duration (Time_Difference);
    Task_Time := Float (Task_Duration);
-   Ada.Text_IO.Put_Line (Float'Image (Task_Time));
+   Kernel.Serial_Output.Put ("[RTA] Control_Velocidad_Task: ");
+   Kernel.Serial_Output.Put_Line (Float'Image (Task_Time));
 
    Init_Time := Ada.Real_Time.Clock;
    Display_Task_Procedure_Package.Display_Task_Procedure;
@@ -50,7 +53,8 @@ begin
    Time_Difference := End_Time - Init_Time;
    Task_Duration := Ada.Real_Time.To_Duration (Time_Difference);
    Task_Time := Float (Task_Duration);
-   Ada.Text_IO.Put_Line (Float'Image (Task_Time));
+   Kernel.Serial_Output.Put ("[RTA] Display_Task: ");
+   Kernel.Serial_Output.Put_Line (Float'Image (Task_Time));
 
    Init_Time := Ada.Real_Time.Clock;
    Interrupt_Procedure_Package.Interrupt_Procedure;
@@ -58,7 +62,8 @@ begin
    Time_Difference := End_Time - Init_Time;
    Task_Duration := Ada.Real_Time.To_Duration (Time_Difference);
    Task_Time := Float (Task_Duration);
-   Ada.Text_IO.Put_Line (Float'Image (Task_Time));
+   Kernel.Serial_Output.Put ("[RTA] Interrupt: ");
+   Kernel.Serial_Output.Put_Line (Float'Image (Task_Time));
 
    Init_Time := Ada.Real_Time.Clock;
    Mode_Procedure_Package.Mode_Procedure;
@@ -66,7 +71,8 @@ begin
    Time_Difference := End_Time - Init_Time;
    Task_Duration := Ada.Real_Time.To_Duration (Time_Difference);
    Task_Time := Float (Task_Duration);
-   Ada.Text_IO.Put_Line (Float'Image (Task_Time));
+   Kernel.Serial_Output.Put ("[RTA] Mode: ");
+   Kernel.Serial_Output.Put_Line (Float'Image (Task_Time));
 
    Init_Time := Ada.Real_Time.Clock;
    Pitch_Roll_Procedure_Package.Pitch_Roll_Procedure;
@@ -74,5 +80,6 @@ begin
    Time_Difference := End_Time - Init_Time;
    Task_Duration := Ada.Real_Time.To_Duration (Time_Difference);
    Task_Time := Float (Task_Duration);
-   Ada.Text_IO.Put_Line (Float'Image (Task_Time));
+   Kernel.Serial_Output.Put ("[RTA] Pitch_Roll: ");
+   Kernel.Serial_Output.Put_Line (Float'Image (Task_Time));
 end Meassure_Rtas;
