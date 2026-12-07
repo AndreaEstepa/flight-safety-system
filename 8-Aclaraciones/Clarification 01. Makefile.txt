@@ -1,0 +1,18 @@
+Author: Alberto N.
+Related files: Makefile
+
+The current implementation of the Makefile replaces the original one to allow
+for recursive tree structures, based on user-defined base directories. It also
+adds the possibility of making unit tests via the TEST_DIR.
+
+The idea behind this Makefile is allowing the user to organise their code
+without restrictions, given the GNAT compilers for Ada 95 allow for any amount
+of files as an input, and the compilation process only cares about in-code
+names (and filenames matching package names), but not about the directory
+structure.
+
+The Makefile also organises build objects (.ali, .map, .nm, .o) in the
+directory build/obj/, as well as compiled binaries into build/bin/. This makes
+cleaning up easy (deleting build/ removes all compiled stuff), and allows for
+repository ignoring of the built files, given uploading auto-generated files is
+considered bad practice in the industry.
