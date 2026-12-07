@@ -15,13 +15,13 @@ package body mode_control is
    protected body Button_controller is
       procedure Interruption is
       begin
-         Llamada_Pendiente := True;  ------------LLAMADA PENDIENTE VA A SER DEL OBJETO PROTEGIDO
+         Pending_Call := True;  ------------LLAMADA PENDIENTE VA A SER DEL OBJETO PROTEGIDO
       end Interruption;
 
-      entry Esperar_Evento when Llamada_Pendiente is
+      entry Waiting_Event when Pending_Call is
       begin
-         Llamada_Pendiente := False;
-      end Esperar_Evento;
+         Pending_Call := False;
+      end Waiting_Event;
 
       procedure Set_Mode (New_Mode : in PilotButton_Samples_Type) is
       begin
@@ -35,18 +35,22 @@ package body mode_control is
 
    end Button_controller;
 
-   procedure Handle_Mode_Event is
+   ----Como la diapositiva 45 transparencia 3
+   task body Mode is
       Current_M : PilotButton_Samples_Type;
    begin
-      Button_Controller.Esperar_Evento;
-      Current_M := Button_controller.Read_Mode;
-      if (Current_M = 1) then
-         Button_controller.Set_Mode (0);
-         Console_Protector.Print_Alert ("Modo automatico activado");  ----AUTOMATICO = 0
-      else
-         Button_controller.Set_Mode (1);
-         Console_Protector.Print_Alert ("Modo manual activado");  ----MANUAL = 1
-      end if;
-   end Handle_Mode_Event;
+      loop
+         Button_Controller.Waiting_Event;
+         Current_M := Button_controller.Read_Mode;
+         if (Current_M = 1) then
+            Button_controller.Set_Mode (0);
+            Console_Protector.Print_Alert ("Modo automatico activado");  ----AUTOMATICO = 0
+         else
+            Button_controller.Set_Mode (1);
+            Console_Protector.Print_Alert ("Modo manual activado");  ----MANUAL = 1
+         end if;
+
+      end loop;
+   end Mode;
 
 end mode_control;

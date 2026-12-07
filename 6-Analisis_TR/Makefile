@@ -9,7 +9,7 @@ ROOT ?= $(abspath .)
 BUILD_DIR ?= $(ROOT)/build
 GNAT_ADC ?= $(ROOT)/gnat.adc
 
-SOURCE_DIRS ?= include src test
+SOURCE_DIRS ?= lib include src test
 EXCLUDE_DIRS ?= $(BUILD_DIR) $(ROOT)/.git
 SOURCE_DIRS_ABS := $(foreach d,$(SOURCE_DIRS),$(if $(filter /%,$(d)),$(d),$(ROOT)/$(d)))
 EXCLUDE_DIRS_ABS := $(foreach d,$(EXCLUDE_DIRS),$(if $(filter /%,$(d)),$(d),$(ROOT)/$(d)))

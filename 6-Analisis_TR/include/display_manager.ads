@@ -18,5 +18,7 @@ package display_manager is
                                 Joy_N : Joystick_Samples_Type);
    end Console_Protector;
 
-   procedure Step;
+   task display_task is
+      pragma Priority (2);
+   end display_task;
 end display_manager;

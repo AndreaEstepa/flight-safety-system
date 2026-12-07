@@ -25,5 +25,7 @@ package collision_manager is
       End_Maneuver_Time : Time := Time_First;
    end Emergency_Drift;
 
-   procedure Step;
+   task collision is
+      pragma Priority (8);
+   end collision;
 end collision_manager;
