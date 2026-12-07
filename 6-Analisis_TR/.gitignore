@@ -1,3 +1,3 @@
 build/
-copy-sources.sh
 adafmt.py
+get-paths.sh
