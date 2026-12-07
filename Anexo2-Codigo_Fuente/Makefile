@@ -9,7 +9,12 @@ ROOT ?= $(abspath .)
 BUILD_DIR ?= $(ROOT)/build
 GNAT_ADC ?= $(ROOT)/gnat.adc
 
-SOURCE_DIRS ?= lib include src test
+SOURCE_DIR := src
+INCLUDE_DIR := include
+TEST_DIR := test
+MAIN_PROCEDURE := main
+
+SOURCE_DIRS ?= $(INCLUDE_DIR) $(SOURCE_DIR) $(TEST_DIR)
 EXCLUDE_DIRS ?= $(BUILD_DIR) $(ROOT)/.git
 SOURCE_DIRS_ABS := $(foreach d,$(SOURCE_DIRS),$(if $(filter /%,$(d)),$(d),$(ROOT)/$(d)))
 EXCLUDE_DIRS_ABS := $(foreach d,$(EXCLUDE_DIRS),$(if $(filter /%,$(d)),$(d),$(ROOT)/$(d)))
@@ -31,14 +36,14 @@ SOURCE_DIRS_FOUND := $(shell find $(SOURCE_DIRS_ABS) -type d \
 	-print 2>/dev/null)
 GNAT_SOURCE_FLAGS := $(addprefix -aI,$(SOURCE_DIRS_FOUND)) -aO$(OBJ_DIR) -I-
 
-TEST_SOURCES ?= $(wildcard $(ROOT)/test/*.adb)
-EXECUTABLE_SOURCES := $(ROOT)/src/main.adb $(TEST_SOURCES)
+TEST_SOURCES ?= $(wildcard $(ROOT)/$(TEST_DIR)/*.adb)
+EXECUTABLE_SOURCES := $(ROOT)/$(SOURCE_DIR)/$(MAIN_PROCEDURE).adb $(TEST_SOURCES)
 EXECUTABLES := $(foreach s,$(EXECUTABLE_SOURCES),$(BIN_DIR)/$(basename $(notdir $(s))))
 
 .PHONY: all test clean
-all: $(BIN_DIR)/main $(filter-out $(BIN_DIR)/main,$(EXECUTABLES))
+all: $(BIN_DIR)/$(MAIN_PROCEDURE) $(filter-out $(BIN_DIR)/$(MAIN_PROCEDURE),$(EXECUTABLES))
 
-test: $(filter-out $(BIN_DIR)/main,$(EXECUTABLES))
+test: $(filter-out $(BIN_DIR)/$(MAIN_PROCEDURE),$(EXECUTABLES))
 
 $(OBJ_DIR) $(BIN_DIR):
 	$(Q)mkdir -p "$@"
@@ -46,8 +51,8 @@ $(OBJ_DIR) $(BIN_DIR):
 $(OBJ_DIR)/gnat.adc: $(GNAT_ADC) | $(OBJ_DIR)
 	$(Q)cp "$<" "$@"
 
-$(BIN_DIR)/%: $(ROOT)/src/main.adb $(OBJ_DIR)/gnat.adc | $(OBJ_DIR) $(BIN_DIR)
-	$(Q)cd "$(OBJ_DIR)" && $(GNATMAKE) $(GNAT_QUIET_FLAG) $(GNAT_SOURCE_FLAGS) -o "$@" main \
+$(BIN_DIR)/%: $(ROOT)/$(SOURCE_DIR)/$(MAIN_PROCEDURE).adb $(OBJ_DIR)/gnat.adc | $(OBJ_DIR) $(BIN_DIR)
+	$(Q)cd "$(OBJ_DIR)" && $(GNATMAKE) $(GNAT_QUIET_FLAG) $(GNAT_SOURCE_FLAGS) -o "$@" $(MAIN_PROCEDURE) \
 		-cargs $(GF) -bargs $(BF) -largs $(LF)
 	$(Q)$(NM) "$@" > "$(OBJ_DIR)/$*.nm"
 	$(Q)$(SIZE) "$@"
