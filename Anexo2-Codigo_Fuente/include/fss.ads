@@ -1,3 +1,3 @@
 package fss is
-  procedure Background;
+   procedure Background;
 end fss;

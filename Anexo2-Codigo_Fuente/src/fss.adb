@@ -33,14 +33,14 @@ with Ada.Interrupts.Names;
 with button_interrupt; use button_interrupt;
 
 package body fss is
-    procedure Background is
-    begin
+   procedure Background is
+   begin
       loop
-        null;
+         null;
       end loop;
-    end Background;
--- 1b
+   end Background;
+   -- 1b
 begin
-  Console_Protector.Log_Start ("Programa Principal");
-  Console_Protector.Log_Finish ("Programa Principal");
+   Console_Protector.Log_Start ("Programa Principal");
+   Console_Protector.Log_Finish ("Programa Principal");
 end fss;

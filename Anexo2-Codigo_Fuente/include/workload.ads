@@ -17,29 +17,29 @@
 
 package Workload is
 
-  Workload_Failure : exception; -- Raised if Small_Whetstone self-check fails
+   Workload_Failure : exception;  -- Raised if Small_Whetstone self-check fails
 
-  --|
-  --| Unit Name: Small_Whetstone
-  --|
-  --| Unit Type: Procedure Specification
-  --|
-  --| Description:
-  --|   Performs the computational workload of a Hartstone task.  The
-  --|   computation is a scaled-down version of the one performed by the
-  --|   full Whetstone benchmark program.  An exception is raised if the
-  --|   computation fails to satisfy an internal consistency check.  This
-  --|   procedure does not return any "result" from its computation; its
-  --|   sole function is to give a Hartstone task something to do.
-  --|
-  --| Parameters:
-  --|   Kilo_Whets: The number of Kilo-Whetstone instructions to be performed
-  --|     by the procedure.  A value of 1 means one thousand Whetstone
-  --|     instructions will be executed as the computational load.
-  --|
+   --|
+   --| Unit Name: Small_Whetstone
+   --|
+   --| Unit Type: Procedure Specification
+   --|
+   --| Description:
+   --|   Performs the computational workload of a Hartstone task.  The
+   --|   computation is a scaled-down version of the one performed by the
+   --|   full Whetstone benchmark program.  An exception is raised if the
+   --|   computation fails to satisfy an internal consistency check.  This
+   --|   procedure does not return any "result" from its computation; its
+   --|   sole function is to give a Hartstone task something to do.
+   --|
+   --| Parameters:
+   --|   Kilo_Whets: The number of Kilo-Whetstone instructions to be performed
+   --|     by the procedure.  A value of 1 means one thousand Whetstone
+   --|     instructions will be executed as the computational load.
+   --|
 
-  procedure Small_Whetstone(Kilo_Whets : in Positive);
+   procedure Small_Whetstone (Kilo_Whets : in Positive);
 
-  pragma Inline(Small_Whetstone); -- Some implementations may ignore this
+   pragma Inline (Small_Whetstone);  -- Some implementations may ignore this
 
 end Workload;
