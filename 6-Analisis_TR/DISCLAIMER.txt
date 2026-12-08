@@ -1,3 +1,7 @@
+DISCLAIMER
+
+On 4 December 2026:
+
 We do not own the RTA programme, rta.exe. I (Alberto) tried to identify its
 author so I could give them proper credit, but was unable to do so.
 
@@ -6,3 +10,14 @@ group, and we included a copy here for convenience. Our teacher told me that
 the programme was released as open-source software. However, I have not been
 able to verify this or find information about its licence. Please keep this
 uncertainty in mind before redistributing this code or the included programme.
+
+
+Update - 8 December 2026:
+A copyright holder was found in the now-appended "guide.pdf". Said file seems
+to be written by the original author.
+
+Briefly, Juan A. de la Puente wrote the programme in 1998, and appended a copy
+of the GNU General Public License. Said file was not found with the guide, so
+it could not be uploaded to this repository. However, copying under certain
+terms seems to be allowed, according to the guide. You can find more
+information on redistribution in the previously mentioned file.
