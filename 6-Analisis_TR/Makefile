@@ -45,6 +45,8 @@ TEST_SOURCES := $(wildcard $(ROOT)/$(TEST_DIR)/*.adb)
 TEST_TARGETS := $(addprefix $(BIN_DIR)/,$(basename $(notdir $(TEST_SOURCES))))
 endif
 
+.NOTPARALLEL:
+
 .PHONY: all test clean
 all: $(MAIN_TARGET) $(TEST_TARGETS)
 test: $(TEST_TARGETS)
