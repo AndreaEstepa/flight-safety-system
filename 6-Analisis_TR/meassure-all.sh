@@ -12,6 +12,6 @@ for exe in "${RTA_BIN_DIR}"/rta_*; do
     printf 'go\nexit\n' | script -q -c "tsim-erc32 ${exe}" "${RTA_LOG_DIR}/${base}.log"
 done
 
-printf '%s\n' 30 '' | tr ' ' '-'
+printf '%50s\n' '' | tr ' ' '-'
 grep -hor 'RTA .* s' "${RTA_LOG_DIR}" | sort
-printf '%s\n' 30 '' | tr ' ' '-'
+printf '%50s\n' '' | tr ' ' '-'
