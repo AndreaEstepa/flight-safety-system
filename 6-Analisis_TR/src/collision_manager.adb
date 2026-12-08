@@ -2,7 +2,7 @@ with display_manager; use display_manager;
 with mode_control;
 
 package body collision_manager is
-   function Time_To_Collission (Current_S : Speed_Samples_Type; Current_D : Distance_Samples_Type) return Time_Span is
+   function Time_To_Collision (Current_S : Speed_Samples_Type; Current_D : Distance_Samples_Type) return Time_Span is
    begin
       -- Distancia en m y velocidad en km/h: t (s) = D / (S / 3.6)
       if Current_S = 0 then
@@ -10,7 +10,7 @@ package body collision_manager is
       end if;
       return Ada.Real_Time.To_Time_Span
          (Duration (Float (Current_D) * 3.6 / Float (Current_S)));
-   end Time_To_Collission;
+   end Time_To_Collision;
 
    protected body Flight_Command is
       procedure Register_Maneuver (Actual_Pitch : in Pitch_Samples_Type; Actual_Roll : in Roll_Samples_Type) is
@@ -97,7 +97,7 @@ package body collision_manager is
          Current_M := mode_control.Button_controller.Read_Mode;
          -- 5b
          if (Current_D <= 5000) then
-            T_Col := Time_To_Collission (Current_S, Current_D);
+            T_Col := Time_To_Collision (Current_S, Current_D);
             if ((Current_L < 500) or Read_PilotPresence /= 1) then
                -- 5e
                if (T_Col < Ada.Real_Time.Milliseconds (15000)) then
